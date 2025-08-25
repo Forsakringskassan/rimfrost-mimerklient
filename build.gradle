@@ -1,0 +1,74 @@
+plugins {
+    id 'java'
+    id 'java-library'
+
+    // Adds the 'publish' task which is used to push to java.repo
+    id 'maven-publish'
+
+    // Used to generate coverage reports for sonarqube
+    id "jacoco"
+
+    alias libs.plugins.jandex
+}
+
+group = 'se.fk.rdl'
+
+dependencies {
+    implementation libs.rdl.datamodels
+
+    implementation 'io.quarkus:quarkus-rest-client:3.15.2'
+    implementation 'jakarta.inject:jakarta.inject-api:2.0.1'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.19.2'
+
+    testImplementation(platform("org.junit:junit-bom:5.10.0"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
+    testImplementation 'org.hamcrest:hamcrest:3.0'
+
+}
+
+tasks.withType(JavaCompile) {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+    options.encoding = 'UTF-8'
+}
+
+jacocoTestReport {
+    dependsOn test
+    reports {
+        html.required.set( false )
+        xml.required.set( true )
+    }
+}
+
+test {
+    finalizedBy jacocoTestReport
+    jacocoTestReport {
+        enabled true
+    }
+    useJUnitPlatform()
+}
+
+publishing {
+    publications {
+        RdlMimerProxy(MavenPublication) {
+            artifactId = "${artifact}"
+            version = "${version}"
+
+            from components.java
+        }
+    }
+
+    repositories {
+        mavenLocal()
+        maven {
+            url = version ==~ /\d+.\d+.\d+/ ? uploadURLReleases : uploadURLSnapshots
+            credentials {
+                username uploadUser
+                password uploadPassword
+            }
+        }
+    }
+}
