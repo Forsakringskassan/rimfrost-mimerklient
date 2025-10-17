@@ -19,7 +19,6 @@ dependencyResolutionManagement {
     versionCatalogs {
         create("libs") {
             from("se.fk.rdl:rdl-version-catalog:1.0.0")
-            library( "rdl.datamodels", "se.fk.rdl:rdl-datamodels:0.0.34" )
         }
     }
 }
