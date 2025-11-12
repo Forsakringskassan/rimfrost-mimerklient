@@ -1,46 +1,47 @@
 {
   "@vocab": "http://data.sfa.se/",
+  "type": "@type",
+  "id": "@id",
   "Beslut": {
-    "@id": "http://data.sfa.se/Beslut"
+    "id": "http://data.sfa.se/Beslut"
   },
   "ProduceratResultat": {
-    "@id": "http://data.sfa.se/ProduceratResultat"
+    "id": "http://data.sfa.se/ProduceratResultat"
   },
   "RollIKundbehov": {
-    "@id": "http://data.sfa.se/RollIKundbehov"
+    "id": "http://data.sfa.se/RollIKundbehov"
   },
-  "type": "@type",
   "StatligtStod": {
-    "@id": "http://data.sfa.se/StatligtStod"
+    "id": "http://data.sfa.se/StatligtStod"
   },
   "Utforare": {
-    "@id": "http://data.sfa.se/Utforare"
+    "id": "http://data.sfa.se/Utforare"
   },
   "Period": {
-    "@id": "http://data.sfa.se/Period"
+    "id": "http://data.sfa.se/Period"
   },
   "Person": {
-    "@id": "http://data.sfa.se/Person"
+    "id": "http://data.sfa.se/Person"
   },
   "Kundbehovsflode": {
-    "@id": "http://data.sfa.se/Kundbehovsflode"
+    "id": "http://data.sfa.se/Kundbehovsflode"
   },
   "Erbjudande": {
-    "@id": "http://data.sfa.se/Erbjudande"
+    "id": "http://data.sfa.se/Erbjudande"
   },
   "Kontouppgift": {
-    "@id": "http://data.sfa.se/Kontouppgift"
+    "id": "http://data.sfa.se/Kontouppgift"
   },
   "Produkt": {
-    "@id": "http://data.sfa.se/Produkt"
+    "id": "http://data.sfa.se/Produkt"
   },
   "Kundbehov": {
-    "@id": "http://data.sfa.se/Kundbehov"
+    "id": "http://data.sfa.se/Kundbehov"
   },
   "RollerIKundbehov": {
-    "@id": "http://data.sfa.se/RollerIKundbehov"
+    "id": "http://data.sfa.se/RollerIKundbehov"
   },
   "Ersattning": {
-    "@id": "http://data.sfa.se/Ersattning"
+    "id": "http://data.sfa.se/Ersattning"
   }
 }
