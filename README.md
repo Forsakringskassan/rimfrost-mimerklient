@@ -1,8 +1,8 @@
-# rdl-fke-mimerproxy
+# rdl-fke-mimerklient
 
 ## Introduction
 
-A proxy for calling Mimer
+A client for calling Mimer
 
 ## Changelog
 The changelog is generated with [git-cliff](https://git-cliff.org/). This assumes [commit messages use the conventional commits style](https://www.conventionalcommits.org/en/v1.0.0/).
