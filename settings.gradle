@@ -18,9 +18,10 @@ dependencyResolutionManagement {
     }
     versionCatalogs {
         create("libs") {
-            from("se.fk.rdl:rdl-version-catalog:1.0.0")
+            from("se.fk.rdl:rdl-version-catalog:1.0.2")
         }
     }
 }
 
-rootProject.name = 'rdl-fke-mimerklient'
+rootProject.name = 'mimer-klient'
+include 'lib'

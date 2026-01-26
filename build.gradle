@@ -11,75 +11,21 @@ plugins {
     alias libs.plugins.jandex
 }
 
-group = 'se.fk.rdl'
+group = "se.fk.mimer"
+//For pipeline to get the lib-version value
+version = "0.1.1"
 
-dependencies {
-    implementation 'io.quarkus:quarkus-rest-client-jackson:3.15.2'
-
-    implementation 'jakarta.inject:jakarta.inject-api:2.0.1'
-    implementation 'jakarta.platform:jakarta.jakartaee-api:10.0.0'
-
-    implementation 'com.fasterxml.jackson.core:jackson-databind:2.19.2'
-
-    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jdk8:2.19.2';
-
-    compileOnly libs.lombok
-    annotationProcessor( libs.lombok )
-
-    implementation( "se.fk.rdl:rdl-fke-slussen:1.0.9" ) {
-        exclude group: "se.fk.inf.microservices", module: "inf-microservices-quarkus"
-    }
-
-    testImplementation( platform( "org.junit:junit-bom:5.10.0" ) )
-    testImplementation( "org.junit.jupiter:junit-jupiter" )
-
-    testRuntimeOnly( "org.junit.platform:junit-platform-launcher" )
-
-    testImplementation 'org.hamcrest:hamcrest:3.0'
-
-
-}
-
-tasks.withType( JavaCompile ) {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+compileJava {
     options.encoding = 'UTF-8'
 }
 
-jacocoTestReport {
-    dependsOn test
-    reports {
-        html.required.set( false )
-        xml.required.set( true )
-    }
+compileTestJava {
+    options.encoding = 'UTF-8'
+    dependsOn( ":jandex" )
 }
 
-test {
-    finalizedBy jacocoTestReport
-    jacocoTestReport {
-        enabled true
-    }
-    useJUnitPlatform()
-}
-
-publishing {
-    publications {
-        RdlMimerProxy( MavenPublication ) {
-            artifactId = "${artifact}"
-            version = "${version}"
-
-            from components.java
-        }
-    }
-
-    repositories {
-        mavenLocal()
-        maven {
-            url = version ==~ /\d+.\d+.\d+/ ? uploadURLReleases : uploadURLSnapshots
-            credentials {
-                username uploadUser
-                password uploadPassword
-            }
-        }
-    }
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    withJavadocJar()
+    withSourcesJar()
 }
