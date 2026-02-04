@@ -36,7 +36,4 @@ public class LeveransMetadata {
 
     @Nullable
     private String korrelationsId;  //optional
-
-    //Uttag
-    private String konsument;
 }

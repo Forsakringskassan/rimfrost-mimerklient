@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "se.fk.mimer"
-version = "0.1.1"
+version = "0.1.2"
 
 jar {
     manifest {
@@ -21,7 +21,7 @@ tasks.named("quarkusDependenciesBuild") {
 }
 
 dependencies {
-    implementation enforcedPlatform( libs.quarkus )
+    implementation platform( libs.quarkus )
     // Jackson
     implementation 'io.quarkus:quarkus-rest-client-jackson:3.15.2'
     implementation 'io.quarkus:quarkus-rest-client-reactive-jackson:3.15.7@pom'
