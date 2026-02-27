@@ -1,0 +1,47 @@
+plugins {
+    id 'jacoco'
+}
+
+dependencies {
+    compileOnly libs.quarkus.smallrye.openapi
+    compileOnly libs.quarkus.rest.client
+    compileOnly libs.jakartaee.api
+    compileOnly libs.swagger.annotation
+    compileOnly libs.jackson.annotations
+    compileOnly libs.lombok
+    annotationProcessor(libs.lombok)
+
+    // rdl-utils
+    compileOnly libs.mimer.datamodels
+    compileOnly libs.mimer.slussen
+
+    testImplementation platform( 'org.junit:junit-bom:5.10.0' )
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+jacocoTestReport {
+    dependsOn test
+    reports {
+        html.required.set( false )
+        xml.required.set( true )
+    }
+}
+
+test {
+    finalizedBy jacocoTestReport
+    jacocoTestReport {
+        enabled true
+    }
+    useJUnitPlatform()
+}
+
+publishing {
+    publications {
+        api(MavenPublication) {
+            artifactId = "mimer-klient-api" //"${artifact}"
+            version = "${version}"
+            from components.java
+        }
+    }
+}

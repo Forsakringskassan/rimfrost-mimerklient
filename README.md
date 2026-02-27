@@ -38,7 +38,7 @@ Exempel för Gradle:
 
 ```java
 dependencies {
-    implementation 'se.fk.mimer:mimer-klient:0.1.3'
+    implementation 'se.fk.mimer:mimer-klient:0.1.4'
 }
 ```
 
@@ -143,6 +143,59 @@ Tester:
 - Enhetstester för serialisering och logik
 - Integrationstester mot mockad API-server
 
+### ServiceLoader / Service Provider (SPI)
+
+Mimer klienten använder Java **ServiceLoader (SPI)** för att koppla ihop API och implementation utan compile-time-beroenden.
+
+#### Arkitekturöversikt - Moduler
+ 
+- `api` innehåller:
+  - `MimerClient` (interface)
+  - `MimerClientFactory`
+  - `MimerClientProvider` (SPI-interface)
+- `implementation` innehåller:
+  - Faktisk implementation av `MimerClient`
+  - Implementation av `MimerClientProvider`
+  - Filen:
+
+```shell
+META-INF/services/se.fk.mimer.spi.MimerClientProvider
+```
+
+- `client` (aggregator) exponerar:
+  - `api` på compile classpath
+  - `implementation` endast på runtime
+
+`MimerClientFactory` använder:
+```shell
+ServiceLoader<MimerClientProvider>
+```
+för att hitta implementation vid runtime.
+
+#### Hur det fungerar
+
+1. Konsumenten anropar:
+```java
+MimerClient client = MimerClientFactory.create(config);
+```
+2. `MimerClientFactory` laddar alla tillgängliga `MimerClientProvider` via **ServiceLoader**.
+3. Implementationens provider hittas via:
+```shell
+META-INF/services/se.fk.mimer.spi.MimerClientProvider
+```
+4. Providern skapar den interna implementationen.
+
+Detta gör att:
+
+- **API** inte har compile-beroende på implementation
+- **Implementation** är helt dold från konsumenten
+
+Målet med SPI-lösningen är att:
+
+- Möjliggöra intern refaktorering utan breaking changes
+- Hålla implementation helt dold
+- Exponera en enda dependency för konsumenter
+- Undvika direkt beroende mellan API och implementation
 
 ## Support & kontakt
 
@@ -150,4 +203,4 @@ Tester:
 
 ---
 
-- Senast uppdaterad: 2026-02-10
+- Senast uppdaterad: 2026-02-17

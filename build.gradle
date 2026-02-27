@@ -1,31 +1,10 @@
-plugins {
-    id 'java'
-    id 'java-library'
-
-    // Adds the 'publish' task which is used to push to java.repo
-    id 'maven-publish'
-
-    // Used to generate coverage reports for sonarqube
-    id "jacoco"
-
-    alias libs.plugins.jandex
-}
-
-group = "se.fk.mimer"
-//For pipeline to get the lib-version value
-version = "0.1.3"
-
-compileJava {
-    options.encoding = 'UTF-8'
-}
-
-compileTestJava {
-    options.encoding = 'UTF-8'
-    dependsOn( ":jandex" )
-}
-
-java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    withJavadocJar()
-    withSourcesJar()
+subprojects {
+    apply plugin: 'java'
+    apply plugin: 'java-library'
+    apply plugin: 'maven-publish'
+    tasks.withType(JavaCompile) {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+        options.encoding = 'UTF-8'
+    }
 }

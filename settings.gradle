@@ -17,11 +17,13 @@ dependencyResolutionManagement {
         maven { url "https://java.repo.sfa.se/repository/java-all/" }
     }
     versionCatalogs {
-        create("libs") {
-            from("se.fk.rdl:rdl-version-catalog:1.0.2")
+        create( "libs" ) {
+            from( "se.fk.rdl:rdl-version-catalog:1.0.2" )
+            library( "mimer.datamodels", "se.fk.mimer:mimer-datamodels:2.0.2" )
+            library("mimer.slussen", "se.fk.rdl:rdl-fke-slussen:2.2.1")
         }
     }
 }
 
 rootProject.name = 'mimer-klient'
-include 'lib'
+include 'implementation', 'api', 'client'
