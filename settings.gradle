@@ -18,9 +18,11 @@ dependencyResolutionManagement {
     }
     versionCatalogs {
         create( "libs" ) {
-            from( "se.fk.rdl:rdl-version-catalog:1.0.2" )
-            library( "mimer.datamodels", "se.fk.mimer:mimer-datamodels:2.0.2" )
-            library("mimer.slussen", "se.fk.rdl:rdl-fke-slussen:2.2.1")
+            from( "se.fk.rdl:rdl-version-catalog:1.0.3" )
+            library( "mimer.datamodels", "se.fk.mimer.models:models-v1:0.1.1" )
+            library("mimer.codec", "se.fk.mimer.codecs:codec-v1:0.1.1")
+            library("mimer.slussen", "se.fk.rdl:rdl-fke-slussen:2.6.0")
+            library( "mimer.utils", "se.fk.rdl:rdl-utils:3.0.2" )
         }
     }
 }

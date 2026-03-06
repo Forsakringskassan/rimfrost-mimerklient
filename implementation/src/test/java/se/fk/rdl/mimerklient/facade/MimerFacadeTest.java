@@ -1,243 +1,269 @@
 package se.fk.rdl.mimerklient.facade;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.github.tomakehurst.wiremock.WireMockServer;
-import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
-import io.quarkus.test.junit.QuarkusTest;
-import jakarta.inject.Inject;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
+import io.smallrye.mutiny.Uni;
+import jakarta.ws.rs.core.Response;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import se.fk.mimer.producermodels.DataObject;
-import se.fk.mimer.producermodels.Kundbehov;
-import se.fk.mimer.producermodels.Period;
-import se.fk.mimer.producermodels.RollIKundbehov;
-import se.fk.mimer.model.QueryParams;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
+import se.fk.mimer.codec.v1.api.Codec;
+import se.fk.mimer.codec.v1.dto.Dataleverans;
+import se.fk.mimer.datamodel.v1.handlaggning.Handlaggning;
+import se.fk.mimer.datamodel.v1.yrkande.Yrkande;
 import se.fk.mimer.exceptions.MimerKlientException;
-import se.fk.mimer.model.LeveransMetadata;
+import se.fk.mimer.model.ProducentMetadata;
+import se.fk.rdl.slussen.api.DataleveransApi;
+import se.fk.rdl.slussen.model.DataleveransSvar;
 
-import java.io.IOException;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 
-import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
-import static com.github.tomakehurst.wiremock.client.WireMock.configureFor;
-import static com.github.tomakehurst.wiremock.client.WireMock.get;
-import static com.github.tomakehurst.wiremock.client.WireMock.post;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.wildfly.common.Assert.assertTrue;
+import static se.fk.rdl.mimerklient.utils.ErrorMessages.DELIVERY_TRANSPORT_ERROR;
+import static se.fk.rdl.mimerklient.utils.ErrorMessages.ENCODE_DELIVERY_ERROR;
+import static se.fk.rdl.mimerklient.utils.ErrorMessages.FETCH_ERROR;
 
-@QuarkusTest
-public class MimerFacadeTest
+@MockitoSettings( strictness = Strictness.LENIENT )
+@ExtendWith( MockitoExtension.class )
+class MimerFacadeTest
 {
+    @Mock
+    private static DataleveransApi dataleveransApi;
+    @Mock
+    private static Codec codec;
+
     private static final String KONSUMENT = "TestKonsument";
     private static final String KORRELATIONSID = "TestKorrelationsId-5";
-    private static final String DUMMY_UUID = "11111111-1111-1111-1111-111111111111";
+    private static final UUID DUMMY_UUID = UUID.randomUUID();
 
-    //PATHS
-    private final String PATH_DATALEVERANS = "/v1/dataleveranser";
-    private final String PATH_DATALEVERANS_WITH_UUID = "/v1/dataleveranser/" + DUMMY_UUID;
-    private final String PATH_DATALEVERANS_WITH_KORRELATIONSID = "/v1/dataleveranser/korrelationsid/" + KORRELATIONSID;
+    private ProducentMetadata producentMetadata;
+    private Yrkande yrkande;
+    private Handlaggning handlaggning;
 
-
-    private List<DataObject> testList;
-    private LeveransMetadata meta;
-    private LeveransMetadata badMeta;
-    private QueryParams queryParams;
-
-    private static WireMockServer wm;
-
-    @Inject
-    MimerFacade mimerClient;
-
-    @Test
-    void clientIsNotNull()
-    {
-        assertNotNull( mimerClient );
-    }
-
-    @BeforeAll
-    static void startWireMock()
-    {
-        wm = new WireMockServer( WireMockConfiguration.options().port( 9999 ) );
-        wm.start();
-        configureFor( "localhost", 9999 );
-    }
+    private static final Dataleverans DATALEVERANS = Dataleverans.builder().build();
+    private static final String FETCH_BODY = """
+            {"data":[],"radata":"{\\"key\\":\\"value\\"}","metadata":{"id":null,"correlationId":null,"created":null,"deliveryDate":null,"producer":null,"publisher":null,"dataObjects":null,"rdlAppVersion":null,"contactPoint":null,"description":null,"s3Reference":null,"purgeDate":null,"mediaType":null,"breadcrumbId":null},"validated":true}
+            """;
 
     @BeforeEach
     void setUp()
     {
-        wm.resetAll(); //Reset WireMock stubs
-        testList = new ArrayList<>();
-        ZonedDateTime date = ZonedDateTime.of( 2025, 1, 1, 11, 0, 0, 0, ZoneId.systemDefault() );
-        Period period = new Period( date, date.plusYears( 1 ) );
-        List<RollIKundbehov> roller = List.of();
-        Kundbehov kundbehov = new Kundbehov( UUID.randomUUID(), "kundid", "", "", date, period, "", roller, 1 );
-        testList.add( kundbehov );
-        meta = new LeveransMetadata( "Testproducent", "Testpublicerare", "Testleverans", ZonedDateTime.now(),
-                UUID.randomUUID(), ZonedDateTime.now().plusDays( 5 ), KORRELATIONSID );
-        badMeta = new LeveransMetadata( "Failingtestproducent", "Failingtestpublicerare", "Testleverans",
-                ZonedDateTime.now(), UUID.randomUUID(), ZonedDateTime.now().plusDays( 5 ), KORRELATIONSID );
-        queryParams = new QueryParams( "apa", "babianbidrag", new Period( ZonedDateTime.now().minusDays( 30 ),
-                ZonedDateTime.now() ) );
-    }
+        MockitoAnnotations.openMocks( this );
 
-    @AfterAll
-    static void stopWireMock()
-    {
-        if( wm != null )
-        {
-            wm.stop();
-        }
-    }
+        producentMetadata = new ProducentMetadata( "TestProducent", "TestPubliserare", UUID.randomUUID(),
+                KORRELATIONSID );
+        yrkande = new Yrkande();
+        handlaggning = new Handlaggning();
 
-    @Test
-    void sparaLeveransSavesProperly()
-    {
-        String body = """
-                {
-                    "url": "http://localhost:9999",
-                    "relativeUrl": "/v1/dataleverans",
-                    "uuid": "11111111-1111-1111-1111-111111111111"
-                }
-                """;
+        when( codec.encode( any() ) ).thenReturn( DATALEVERANS );
+        when( dataleveransApi.processDataleverans( any(), any(), any(), any(), any(), any(), any(), any() ) )
+                .thenReturn(
+                        Uni.createFrom().item(
+                                Response.accepted().entity(
+                                        new DataleveransSvar(
+                                                "http://this-is-a-dummy-url",
+                                                "/dummy-endpoint",
+                                                DUMMY_UUID
+                                        )
+                                ).build()
+                        )
+                );
 
-        wm.stubFor( post( urlEqualTo( PATH_DATALEVERANS ) ).willReturn( aResponse()
-                .withStatus( 201 )
-                .withHeader( "Content-Type", "application/json" )
-                .withBody( body ) ) );
-
-        UUID result = mimerClient.sparaLeverans( meta, testList );
-        assertNotNull( result );
+        when( dataleveransApi.getDataleveransByKorrelationId( any(), any() ) )
+                .thenReturn(
+                        Uni.createFrom().item(
+                                Response.ok().entity( FETCH_BODY ).build()
+                        )
+                );
+        when( dataleveransApi.getDataDeliveryFromS3( any(), any() ) )
+                .thenReturn(
+                        Uni.createFrom().item(
+                                Response.ok().entity( FETCH_BODY ).build()
+                        )
+                );
     }
 
     @Test
-    void sparaLeveransFailsToSaveDataDeliveryAndThrowsException()
+    void clientIsNotNull()
     {
-        wm.stubFor( post( urlEqualTo( PATH_DATALEVERANS ) ).willReturn( aResponse()
-                .withStatus( 500 ) ) );
+        MimerFacade facade = new MimerFacade( dataleveransApi, codec );
+        assertNotNull( facade );
+    }
 
-        assertThrows( MimerKlientException.class, () -> mimerClient.sparaLeverans( null, testList ) );
+    /* === sparaYrkande() === */
+
+    @Test
+    void sparaYrkande_successful()
+    {
+        MimerFacade facade = new MimerFacade( dataleveransApi, codec );
+
+        UUID result = facade.sparaYrkande( yrkande, producentMetadata );
+        verify( dataleveransApi ).processDataleverans( any(), any(), any(), any(), any(), any(), any(), any() );
+        assertEquals( DUMMY_UUID, result );
     }
 
     @Test
-    void sparaLeveransFailsToParseResponseAndThrowsException()
+    void sparaYrkande_serverError()
     {
-        String body = """
-                {"thisShould": "throwParsingError"
-                """;
+        MimerFacade facade = new MimerFacade( dataleveransApi, codec );
 
-        wm.stubFor( post( urlEqualTo( PATH_DATALEVERANS ) ).willReturn( aResponse()
-                .withStatus( 200 )
-                .withHeader( "Content-Type", "application/json" )
-                .withBody( body ) ) );
-        assertThrows( MimerKlientException.class, () -> mimerClient.sparaLeverans( badMeta, testList ) );
+        RuntimeException slussenError = new RuntimeException( "BOOM" );
+
+        when( dataleveransApi.processDataleverans( any(), any(), any(), any(), any(), any(), any(), any() ) )
+                .thenReturn( Uni.createFrom().failure( slussenError ) );
+
+        MimerKlientException thrown = assertThrows(
+                MimerKlientException.class,
+                () -> facade.sparaYrkande( yrkande, producentMetadata )
+        );
+
+        verify( dataleveransApi ).processDataleverans( any(), any(), any(), any(), any(), any(), any(), any() );
+        assertTrue( thrown.getMessage().contains( DELIVERY_TRANSPORT_ERROR ) );
+        assertEquals( slussenError, thrown.getCause() );
     }
 
     @Test
-    void hamtaLeveransByKorrelationsIdFetchesProperly()
+    void sparaYrkande_codecError()
     {
+        MimerFacade facade = new MimerFacade( dataleveransApi, codec );
 
-        String body = """
-                     {"@context":{"@vocab":"http://data.sfa.se/","Beslut":{"@id":"http://data.sfa.se/Beslut"},"Ersattning":{"@id":"http://data.sfa.se/Ersattning"},"id":"@id","Kundbehov":{"@id":"http://data.sfa.se/Kundbehov"},"Kundbehovsflode":{"@id":"http://data.sfa.se/Kundbehovsflode"},"type":"@type","Utforare":{"@id":"http://data.sfa.se/Utforare"}},"data":[{"@type":"Utforare","avserPerson":"123123123","betaltjanstkonto":null,"faststallsForKundbehov":"4e7fd0b3-59d6-4c96-a41e-56389980563e","id":"f8008158-e3e5-42fa-8092-ba2b7d0d6a0d","period":{"from":"2025-03-31T12:34:36.4303375","tom":null},"utforarkonto":{"kontonummer":"123123123","kontotyp":"BG","tillatUtbetalning": "true"},"utforartyp":"fritidskort","version":"1"},{"@type":"Beslut","avserKundbehov":"4e7fd0b3-59d6-4c96-a41e-56389980563e","beslutandeOrganisation":"FK","beslutEnligtLagrum":"Förordning om register över vissa utförare av fritidsaktiviteter för barn","beslutsdatum":"2025-03-31T12:34:36.4303375","beslutsfattareId":"1293871239871","beslutstyp":"SLUTLIGT","beslutsutfall":"Beviljat","id":"2707781f-6eeb-41fb-979c-094883a18a5b","version":"1"},{"@type":"Kundbehov","andringsorsak":null,"avserErbjudande":"registrera-utforare-fritidskort","avsikt":"ny","id":"4e7fd0b3-59d6-4c96-a41e-56389980563e","kundbehovsdatum":"2025-03-31T12:34:36.4303375","kundbehovsstatus":"faststallt","period":{"from":"2025-03-31T12:34:36.4303375","tom":null},"roller":[{"kundid":"123123123","roll":"utforarorganisation","yrkande":"true"}]}]}
-                """;
+        RuntimeException codecError = new RuntimeException( "BOOM" );
 
-        wm.stubFor( get( urlEqualTo( PATH_DATALEVERANS_WITH_KORRELATIONSID ) ).willReturn( aResponse()
-                .withStatus( 200 ).withHeader( "Content-Type", "application/json" )
-                .withBody( body ) ) );
-        List<DataObject> result = mimerClient.hamtaLeveransByKorrelationsId( KONSUMENT, KORRELATIONSID );
-        assertNotNull( result );
-        assertNotEquals( 0, result.size() );
+        when( codec.encode( any() ) )
+                .thenThrow( codecError );
+
+        MimerKlientException thrown = assertThrows(
+                MimerKlientException.class,
+                () -> facade.sparaYrkande( yrkande, producentMetadata )
+        );
+
+        verify( codec ).encode( any() );
+        assertTrue( thrown.getMessage().contains( ENCODE_DELIVERY_ERROR ) );
+        assertEquals( codecError, thrown.getCause() );
+    }
+
+    /* === sparaHandlaggning() === */
+
+    @Test
+    void sparaHandlaggning_successful()
+    {
+        MimerFacade facade = new MimerFacade( dataleveransApi, codec );
+
+        UUID result = facade.sparaHandlaggning( handlaggning, producentMetadata );
+        verify( dataleveransApi ).processDataleverans( any(), any(), any(), any(), any(), any(), any(), any() );
+        assertEquals( DUMMY_UUID, result );
     }
 
     @Test
-    void hamtaLeveransByKorrelationsIdFetchesEmptyProperly()
+    void sparaHandlaggning_serverError()
     {
-        wm.stubFor( get( urlEqualTo( PATH_DATALEVERANS_WITH_KORRELATIONSID ) ).willReturn( aResponse()
-                .withStatus( 200 ).withHeader( "Content-Type", "application/json" ) ) );
-        List<DataObject> result = mimerClient.hamtaLeveransByKorrelationsId( KONSUMENT, KORRELATIONSID );
-        assertNotNull( result );
-        assertEquals( 0, result.size() );
+        MimerFacade facade = new MimerFacade( dataleveransApi, codec );
+
+        RuntimeException slussenError = new RuntimeException( "BOOM" );
+
+        when( dataleveransApi.processDataleverans( any(), any(), any(), any(), any(), any(), any(), any() ) )
+                .thenReturn( Uni.createFrom().failure( slussenError ) );
+
+        MimerKlientException thrown = assertThrows(
+                MimerKlientException.class,
+                () -> facade.sparaHandlaggning( handlaggning, producentMetadata )
+        );
+
+        verify( dataleveransApi ).processDataleverans( any(), any(), any(), any(), any(), any(), any(), any() );
+        assertTrue( thrown.getMessage().contains( DELIVERY_TRANSPORT_ERROR ) );
+        assertEquals( slussenError, thrown.getCause() );
     }
 
     @Test
-    void hamtaLeveransByKorrelationsIdThrowsException()
+    void sparaHandlaggning_codecError()
     {
-        wm.stubFor( get( urlEqualTo( PATH_DATALEVERANS_WITH_KORRELATIONSID ) ).willReturn( aResponse()
-                .withStatus( 500 ) ) );
-        assertThrows( MimerKlientException.class, () -> mimerClient.hamtaLeveransByKorrelationsId( KONSUMENT,
-                KORRELATIONSID ) );
+        MimerFacade facade = new MimerFacade( dataleveransApi, codec );
+
+        RuntimeException codecError = new RuntimeException( "BOOM" );
+
+        when( codec.encode( any() ) )
+                .thenThrow( codecError );
+
+        MimerKlientException thrown = assertThrows(
+                MimerKlientException.class,
+                () -> facade.sparaHandlaggning( handlaggning, producentMetadata )
+        );
+
+        verify( codec ).encode( any() );
+        assertTrue( thrown.getMessage().contains( ENCODE_DELIVERY_ERROR ) );
+        assertEquals( codecError, thrown.getCause() );
     }
 
+    /* === hamtaLeveransByKorrelationsId() === */
 
     @Test
-    void hamtaLeveransByUuidFetchesProperly()
+    void hamtaLeveransByKorrelationsId_successful()
     {
-        String body = """
-                     {"@context":{"@vocab":"http://data.sfa.se/","Beslut":{"@id":"http://data.sfa.se/Beslut"},"Ersattning":{"@id":"http://data.sfa.se/Ersattning"},"id":"@id","Kundbehov":{"@id":"http://data.sfa.se/Kundbehov"},"Kundbehovsflode":{"@id":"http://data.sfa.se/Kundbehovsflode"},"type":"@type","Utforare":{"@id":"http://data.sfa.se/Utforare"}},"data":[{"@type":"Utforare","avserPerson":"123123123","betaltjanstkonto":null,"faststallsForKundbehov":"4e7fd0b3-59d6-4c96-a41e-56389980563e","id":"f8008158-e3e5-42fa-8092-ba2b7d0d6a0d","period":{"from":"2025-03-31T12:34:36.4303375","tom":null},"utforarkonto":{"kontonummer":"123123123","kontotyp":"BG","tillatUtbetalning": "true"},"utforartyp":"fritidskort","version":"1"},{"@type":"Beslut","avserKundbehov":"4e7fd0b3-59d6-4c96-a41e-56389980563e","beslutandeOrganisation":"FK","beslutEnligtLagrum":"Förordning om register över vissa utförare av fritidsaktiviteter för barn","beslutsdatum":"2025-03-31T12:34:36.4303375","beslutsfattareId":"1293871239871","beslutstyp":"SLUTLIGT","beslutsutfall":"Beviljat","id":"2707781f-6eeb-41fb-979c-094883a18a5b","version":"1"},{"@type":"Kundbehov","andringsorsak":null,"avserErbjudande":"registrera-utforare-fritidskort","avsikt":"ny","id":"4e7fd0b3-59d6-4c96-a41e-56389980563e","kundbehovsdatum":"2025-03-31T12:34:36.4303375","kundbehovsstatus":"faststallt","period":{"from":"2025-03-31T12:34:36.4303375","tom":null},"roller":[{"kundid":"123123123","roll":"utforarorganisation","yrkande":"true"}]}]}
-                """;
+        MimerFacade facade = new MimerFacade( dataleveransApi, codec );
 
-        wm.stubFor( get( urlEqualTo( PATH_DATALEVERANS_WITH_UUID ) ).willReturn( aResponse()
-                .withStatus( 200 ).withHeader( "Content-Type", "application/json" )
-                .withBody( body ) ) );
-        List<DataObject> result = mimerClient.hamtaLeveransByUuid( KONSUMENT, UUID.fromString( DUMMY_UUID ) );
-        assertNotNull( result );
-        assertNotEquals( 0, result.size() );
-    }
-
-    @Test
-    void hamtaLeveransByUuidFetchesEmptyProperly()
-    {
-        wm.stubFor( get( urlEqualTo( PATH_DATALEVERANS_WITH_UUID ) ).willReturn( aResponse()
-                .withStatus( 200 ).withHeader( "Content-Type", "application/json" ) ) );
-        List<DataObject> result = mimerClient.hamtaLeveransByUuid( KONSUMENT, UUID.fromString( DUMMY_UUID ) );
-        assertNotNull( result );
-        assertEquals( 0, result.size() );
+        String result = facade.hamtaLeveransByKorrelationsId( KONSUMENT, KORRELATIONSID );
+        verify( dataleveransApi ).getDataleveransByKorrelationId( any(), any() );
+        assertEquals( FETCH_BODY, result );
     }
 
     @Test
-    void hamtaLeveransByUuidThrowsException()
+    void hamtaLeveransByKorrelationsId_serverError()
     {
-        wm.stubFor( get( urlEqualTo( PATH_DATALEVERANS_WITH_UUID ) ).willReturn( aResponse()
-                .withStatus( 500 ) ) );
-        assertThrows( MimerKlientException.class, () -> mimerClient.hamtaLeveransByUuid( KONSUMENT,
-                UUID.fromString( DUMMY_UUID ) ) );
+        MimerFacade facade = new MimerFacade( dataleveransApi, codec );
+
+        RuntimeException serverError = new RuntimeException( "BOOM" );
+
+        when( dataleveransApi.getDataleveransByKorrelationId( any(), any() ) )
+                .thenReturn( Uni.createFrom().failure( serverError ) );
+
+        MimerKlientException thrown = assertThrows(
+                MimerKlientException.class,
+                () -> facade.hamtaLeveransByKorrelationsId( KONSUMENT, KORRELATIONSID )
+        );
+
+        verify( dataleveransApi ).getDataleveransByKorrelationId( any(), any() );
+        assertTrue( thrown.getMessage().contains( FETCH_ERROR ) );
+        assertEquals( serverError, thrown.getCause() );
+    }
+
+    /* === hamtaLeveransByUuid() === */
+
+    @Test
+    void hamtaLeveransByUuid_successful()
+    {
+        MimerFacade facade = new MimerFacade( dataleveransApi, codec );
+
+        String result = facade.hamtaLeveransByUuid( KONSUMENT, DUMMY_UUID );
+        verify( dataleveransApi ).getDataDeliveryFromS3( any(), any() );
+        assertEquals( FETCH_BODY, result );
     }
 
     @Test
-    void hamtaProduceratResultatFetchesProperly()
+    void hamtaLeveransByUuid_serverError()
     {
-        String result = mimerClient.hamtaProduceratResultat( KONSUMENT, queryParams );
-        assertNotNull( result );
+        MimerFacade facade = new MimerFacade( dataleveransApi, codec );
 
-        if( !isJSONValid( result ) ){
-            fail("Not a valid json");
-        }
-    }
+        RuntimeException serverError = new RuntimeException( "BOOM" );
 
-    @Test
-    void hamtaProduceratResultatThrowsException()
-    {
-        assertThrows( MimerKlientException.class, () -> mimerClient.hamtaProduceratResultat( "", queryParams ) );
-    }
+        when( dataleveransApi.getDataDeliveryFromS3( any(), any() ) )
+                .thenReturn( Uni.createFrom().failure( serverError ) );
 
-    //Helpers
+        MimerKlientException thrown = assertThrows(
+                MimerKlientException.class,
+                () -> facade.hamtaLeveransByUuid( KONSUMENT, DUMMY_UUID )
+        );
 
-    public static boolean isJSONValid(String jsonInString ) {
-        try {
-            final ObjectMapper mapper = new ObjectMapper();
-            mapper.readTree(jsonInString);
-            return true;
-        } catch ( IOException e) {
-            return false;
-        }
+        verify( dataleveransApi ).getDataDeliveryFromS3( any(), any() );
+        assertTrue( thrown.getMessage().contains( FETCH_ERROR ) );
+        assertEquals( serverError, thrown.getCause() );
     }
 }

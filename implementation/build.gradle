@@ -5,6 +5,7 @@ plugins {
 
 dependencies {
     implementation platform( libs.quarkus )
+
     // Jackson
     implementation 'io.quarkus:quarkus-rest-client-jackson:3.15.2'
     implementation 'io.quarkus:quarkus-rest-client-reactive-jackson:3.15.7@pom'
@@ -12,8 +13,7 @@ dependencies {
     implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jdk8:2.19.2'
 
     // Jakarta
-    implementation 'jakarta.inject:jakarta.inject-api:2.0.1'
-    implementation 'jakarta.platform:jakarta.jakartaee-api:10.0.0'
+    implementation libs.jakartaee.api
 
     // Lombok
     compileOnly libs.lombok
@@ -22,6 +22,7 @@ dependencies {
     // FK
     // rdl-utils
     implementation libs.mimer.datamodels
+    implementation libs.mimer.codec
     implementation libs.mimer.slussen
     implementation project( ':api' )
 
@@ -43,6 +44,15 @@ publishing {
             artifactId = "mimer-klient-implementation" //"${artifact}"
             version = "${version}"
             from components.java
+        }
+    }
+    repositories {
+        maven {
+            url = version ==~ /\d+.\d+.\d+/ ? uploadURLReleases : uploadURLSnapshots
+            credentials {
+                username uploadUser
+                password uploadPassword
+            }
         }
     }
 }

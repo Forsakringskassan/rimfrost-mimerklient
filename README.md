@@ -30,7 +30,7 @@ Biblioteket distribueras via Försäkringskassans [Nexus-repository](https://jav
 
 GroupId: se.fk.mimer   
 ArtifactId: mimer-klient  
-Version: 0.1.3  
+Version: 0.2.0  
 
 För att använda klientbiblioteket behöver den importeras som en dependency i `build.gradle.`  
 
@@ -38,7 +38,7 @@ Exempel för Gradle:
 
 ```java
 dependencies {
-    implementation 'se.fk.mimer:mimer-klient:0.1.4'
+    implementation 'se.fk.mimer:mimer-klient:0.2.0'
 }
 ```
 
@@ -60,11 +60,11 @@ Exempel:
 
         MimerClient client = MimerClientFactory.create( cfg );
 
-        //Spara leverans
-        LeveransMetadata metadata = new LeveransMetadata();
-        List<DataObject> leverans = new ArrayList<>();
+        //Spara yrkande
+        ProducentMetada metadata = new ProducentMetada();
+        Yrkande yrkande = new Yrkande();                    //Kan även vara en subtyp av 'Yrkande'
 
-        UUID id = client.sparaLeverans( metadata, leverans );
+        UUID id = client.sparaYrkande( yrkande, metadata );
 
         System.out.println(id);
     }
@@ -103,8 +103,6 @@ Följande HTTP-headers propageras automatiskt från inkommande request till utg�
     - Kortnummer från den som skickat anropet
 - **AVSANDARE**
   - Motsvarar vem eller vart anropet har skickats ifrån.
-- **BREADCRUMB-ID**
-  - För att få spårbarhet genom hela anropsflödet.
 
 Detta innebär att applikationen som använder klienten måste:
 
@@ -203,4 +201,4 @@ Målet med SPI-lösningen är att:
 
 ---
 
-- Senast uppdaterad: 2026-02-17
+- Senast uppdaterad: 2026-02-06

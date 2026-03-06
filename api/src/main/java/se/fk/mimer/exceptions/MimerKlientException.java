@@ -13,4 +13,22 @@ public class MimerKlientException extends RuntimeException
         super( message, e );
         this.httpStatusCode = 500;
     }
+
+    public MimerKlientException( String message, Throwable cause )
+    {
+        super( message, cause );
+        this.httpStatusCode = 500;
+    }
+
+    public MimerKlientException( String message, int httpStatusCode, Exception e )
+    {
+        super( message, e );
+        this.httpStatusCode = httpStatusCode;
+    }
+
+    public MimerKlientException( String message )
+    {
+        super( message );
+        this.httpStatusCode = 500;
+    }
 }

@@ -13,7 +13,6 @@ dependencies {
 
     // rdl-utils
     compileOnly libs.mimer.datamodels
-    compileOnly libs.mimer.slussen
 
     testImplementation platform( 'org.junit:junit-bom:5.10.0' )
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -42,6 +41,15 @@ publishing {
             artifactId = "mimer-klient-api" //"${artifact}"
             version = "${version}"
             from components.java
+        }
+    }
+    repositories {
+        maven {
+            url = version ==~ /\d+.\d+.\d+/ ? uploadURLReleases : uploadURLSnapshots
+            credentials {
+                username uploadUser
+                password uploadPassword
+            }
         }
     }
 }

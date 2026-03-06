@@ -1,24 +1,47 @@
 package se.fk.mimer;
 
-import se.fk.mimer.producermodels.DataObject;
-import se.fk.mimer.model.LeveransMetadata;
-import se.fk.mimer.model.QueryParams;
+import se.fk.mimer.datamodel.v1.handlaggning.Handlaggning;
+import se.fk.mimer.datamodel.v1.yrkande.Yrkande;
+import se.fk.mimer.model.ProducentMetadata;
 
-import java.util.List;
 import java.util.UUID;
 
 public interface MimerClient
 {
     /**
-     * sparaLeverans tar emot en lista med dataobjekt, skickar och sparar leveransen i Mimer samt retunerar ett UUID
+     * sparaYrkande tar emot ett Yrkande (som kan vara utökat), skickar och sparar leveransen i Mimer samt retunerar
+     * ett UUID
      * som identifierar data.
      * <p>
+     * <p>
+     * Vid lyckat anrop retuneras ett UUID och inget exception kastas. Mimer tar nu hand om leveransen och ser till
+     * att spara och tillgängliggöra datat.
      *
-     * @param meta Metadata kring leveransen. Sätts som headers i anropet till Mimer
-     * @param data Lista med dataobjekt som ska sparas i Mimer
+     * <p>
+     *
+     * @param extendedYrkande Utökat Yrkande objekt
+     * @param metadata        Metadata kring leveransen
      * @return Ett genererat ID för dataleveransen
      */
-    UUID sparaLeverans( LeveransMetadata meta, List<DataObject> data );
+    <Y extends Yrkande> UUID sparaYrkande( Y extendedYrkande, ProducentMetadata metadata );
+
+
+    /**
+     * sparaHandlaggning tar emot en Handlaggning (som kan vara utökat), skickar och sparar leveransen i Mimer samt
+     * retunerar ett UUID
+     * som identifierar data.
+     * <p>
+     * <p>
+     * Vid lyckat anrop retuneras ett UUID och inget exception kastas. Mimer tar nu hand om leveransen och ser till
+     * att spara och tillgängliggöra datat.
+     *
+     * <p>
+     *
+     * @param extendedHandlaggning Utökat Yrkande objekt
+     * @param metadata             Metadata kring leveransen
+     * @return Ett genererat ID för dataleveransen
+     */
+    <H extends Handlaggning> UUID sparaHandlaggning( H extendedHandlaggning, ProducentMetadata metadata );
 
     /**
      * hamtaLeveransByKorrelationsId tar emot ett korrelationsId och retunerar en lista med dataobjekt som
@@ -29,9 +52,9 @@ public interface MimerClient
      *
      * @param konsument      Vem är du som konsument, typsikt delsystemsförkortning (SJP/UFR/BOB/EXA).
      * @param korrelationsId Korrelations ID't för leveransen som ska hämtas
-     * @return Den specificerade dataleveransen
+     * @return Den specificerade dataleveransen som en JSON (på strängformat)
      */
-    List<DataObject> hamtaLeveransByKorrelationsId( String konsument, String korrelationsId );
+    String hamtaLeveransByKorrelationsId( String konsument, String korrelationsId );
 
     /**
      * hamtaLeveransByUuid tar emot ett UUID och retunerar en lista med dataobjekt som korrelerar med det angivna
@@ -41,20 +64,7 @@ public interface MimerClient
      *
      * @param konsument Vem är du som konsument, typsikt delsystemsförkortning (SJP/UFR/BOB/EXA).
      * @param uuid      ID't på leveransen som ska hämtas
-     * @return Den specificerade dataleveransen
+     * @return Den specificerade dataleveransen som en JSON (på strängformat)
      */
-    List<DataObject> hamtaLeveransByUuid( String konsument, UUID uuid );
-
-    /**
-     * hamtaProduceratResultat tar emot ett kundId, resultattyp samt en period och retunerar en lista med
-     * producerade
-     * resultat vilket för den specificerade kunden under den angivna perioden.
-     * Om inga objekt hittas retuneras en tom lista.
-     * <p>
-     *
-     * @param konsument Vem är du som konsument, typsikt delsystemsförkortning (SJP/UFR/BOB/EXA).
-     * @param query     Query parametrar som används för att filtrera hämtning från kundvyn.
-     * @return De producerade resultaten gällande kunden (JSON-String)
-     */
-    String hamtaProduceratResultat( String konsument, QueryParams query );
+    String hamtaLeveransByUuid( String konsument, UUID uuid );
 }
