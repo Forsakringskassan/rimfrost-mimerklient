@@ -22,6 +22,37 @@ Biblioteket är inte:
 - Ett generellt HTTP-klientbibliotek
 - Avsett för låg-nivå REST-anrop eller dynamisk endpoint-användning
 
+## Krav
+
+Klienten behöver:
+- Ta emot och paketera **Yrkande** objekt i ett **Dataleverans**-meddelande enligt senaste **Codec** version.
+- Skicka det paketerade **Yrkande** objektet till korrekt endpoint i **Mimer**.
+- Ta emot och paketera **Handlaggning** objekt i ett **Dataleverans**-meddelande enligt senaste **Codec** version.
+- Skicka det paketerade **Handlaggning** objektet till korrekt endpoint i **Mimer**.
+- Hämta processtillstånd från **Mimer** genom:
+  - KorrelationsId
+  - UUID (leveransId)
+
+### Modeller och Codec
+
+**Modeller**:
+
+```gradle
+GroupId: se.fk.mimer.models
+ArtifactId: models-v1
+```
+
+**Codec**:
+
+```gradle
+GroupId: se.fk.mimer.codecs
+ArtifactId: codec-v1
+```
+
+**Codec** och **modellerna** ska alltid använda sig av samma version.
+
+Läs mer om **Codec** och **modeller** i dess [README.md](https://scm.sfa.se/projects/RDL/repos/mimer-datamodels/browse/README.md)
+
 ## Distribution & tillgänglighet
 
 Biblioteket distribueras via Försäkringskassans [Nexus-repository](https://java.repo.sfa.se/#browse/browse:java-all:se%2Ffk%2Fmimer%2Fmimer-klient).
@@ -30,15 +61,15 @@ Biblioteket distribueras via Försäkringskassans [Nexus-repository](https://jav
 
 GroupId: se.fk.mimer   
 ArtifactId: mimer-klient  
-Version: 0.2.0  
+Version: 0.3.0  
 
-För att använda klientbiblioteket behöver den importeras som en dependency i `build.gradle.`  
+För att använda klientbiblioteket behöver den importeras som en dependency i `build.gradle`.  
 
 Exempel för Gradle: 
 
 ```java
 dependencies {
-    implementation 'se.fk.mimer:mimer-klient:0.2.0'
+    implementation 'se.fk.mimer:mimer-klient:0.3.0'
 }
 ```
 
@@ -88,27 +119,6 @@ Tillgängliga konfigurationsalternativ:
 - readTimeout – default 10 sekunder
 
 Alla inställningar görs via buildern (`MimerClientFactory`).
-
-### Header-propagering
-
-Klienten använder MicroProfile Rest Client-mekanismen för header-propagering via konfigurationen:
-
-```shell
-org.eclipse.microprofile.rest.client.propagateHeaders
-```
-
-Följande HTTP-headers propageras automatiskt från inkommande request till utgående anrop mot Mimers API:
-
-- **KORTNR**
-    - Kortnummer från den som skickat anropet
-- **AVSANDARE**
-  - Motsvarar vem eller vart anropet har skickats ifrån.
-
-Detta innebär att applikationen som använder klienten måste:
-
--  Vara ett REST-baserat API som tar emot inkommande HTTP-requests
--  Exponera ovanstående headers på inkommande anrop
--  Köras i en miljö som stödjer MicroProfile Rest Client
 
 ## Versionspolicy
 
@@ -201,4 +211,4 @@ Målet med SPI-lösningen är att:
 
 ---
 
-- Senast uppdaterad: 2026-02-06
+- Senast uppdaterad: 2026-03-18

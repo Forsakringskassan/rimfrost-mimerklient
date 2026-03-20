@@ -1,112 +1,96 @@
 package se.fk.rdl.mimerklient.facade;
 
-import se.fk.mimer.codec.v1.api.Codec;
-import se.fk.mimer.codec.v1.api.EncodeRequest;
+import jakarta.ws.rs.core.Response;
 import se.fk.mimer.codec.v1.dto.Dataleverans;
-import se.fk.mimer.codec.v1.dto.Metadata;
 import se.fk.mimer.datamodel.v1.handlaggning.Handlaggning;
 import se.fk.mimer.datamodel.v1.yrkande.Yrkande;
 import se.fk.mimer.exceptions.MimerKlientException;
+import se.fk.mimer.model.KonsumentMetadata;
 import se.fk.mimer.model.ProducentMetadata;
-import se.fk.rdl.mimerklient.factory.DataTransformerFactory;
 import se.fk.rdl.mimerklient.utils.DataTransformer;
-import se.fk.rdl.slussen.api.DataleveransApi;
-import se.fk.rdl.slussen.model.DataleveransSvar;
+import se.fk.rdl.slussen.api.inreloop.DataleveransApi;
+import se.fk.rdl.slussen.model.DataleveransRespons;
 
-import java.time.Instant;
-import java.time.ZonedDateTime;
 import java.util.UUID;
 
+import static se.fk.rdl.mimerklient.utils.ErrorMessages.DATALEVERANS_RESPONSE_PARSE_ERROR;
 import static se.fk.rdl.mimerklient.utils.ErrorMessages.DELIVERY_TRANSPORT_ERROR;
-import static se.fk.rdl.mimerklient.utils.ErrorMessages.ENCODE_DELIVERY_ERROR;
 import static se.fk.rdl.mimerklient.utils.ErrorMessages.FETCH_ERROR;
 
 public class MimerFacade implements se.fk.mimer.MimerClient
 {
-    private final DataTransformer dataTransformer = DataTransformerFactory.defaultTransformer();
-
+    private final DataTransformer dataTransformer;
     private final DataleveransApi leveransClient;
-    private final Codec codec;
 
-    public MimerFacade( DataleveransApi leveransClient, Codec codec )
+    public MimerFacade( DataleveransApi leveransClient, DataTransformer dataTransformer )
     {
         this.leveransClient = leveransClient;
-        this.codec = codec;
+        this.dataTransformer = dataTransformer;
     }
 
     @Override
     public <Y extends Yrkande> UUID sparaYrkande( Y extendedYrkande, ProducentMetadata metadata )
     {
-        return skickaLeverans( extendedYrkande, metadata ).getUuid();
+        Yrkande yrkande = dataTransformer.toYrkande( extendedYrkande );
+        Dataleverans dataleverans = dataTransformer.toDataLeverans( yrkande, extendedYrkande, metadata );
+        return leveransClient.processYrkandeDataleverans(
+                        metadata.getAvsandare(),
+                        metadata.getBreadcrumbId().toString(),
+                        metadata.getKortnr(),
+                        dataleverans
+                )
+                .onFailure()
+                .transform( e -> new MimerKlientException( DELIVERY_TRANSPORT_ERROR, e ) )
+
+                .map( this::extractUUIDFromDataleveransRespons )
+                .await().indefinitely();
     }
 
     @Override
     public <H extends Handlaggning> UUID sparaHandlaggning( H extendedHandlaggning, ProducentMetadata metadata )
     {
-        return skickaLeverans( extendedHandlaggning, metadata ).getUuid();
+        Handlaggning handlaggning = dataTransformer.toHandlaggning( extendedHandlaggning );
+        Dataleverans dataleverans = dataTransformer.toDataLeverans( handlaggning, extendedHandlaggning, metadata );
+        return leveransClient.processHandlaggningDataleverans(
+                        metadata.getAvsandare(),
+                        metadata.getBreadcrumbId().toString(),
+                        metadata.getKortnr(),
+                        dataleverans
+                )
+                .onFailure()
+                .transform( e -> new MimerKlientException( DELIVERY_TRANSPORT_ERROR, e ) )
+                .map( this::extractUUIDFromDataleveransRespons )
+                .await().indefinitely();
     }
 
-    private DataleveransSvar skickaLeverans( Object o, ProducentMetadata metadata )
+    @Override
+    public String hamtaLeveransByKorrelationsId( String korrelationsId, KonsumentMetadata metadata )
     {
-        Metadata meta = Metadata.builder()
-                .breadcrumbId( metadata.getBreadcrumbId().toString() )
-                .createdAt( Instant.now() )
-                .eventId( UUID.randomUUID().toString() )
-                .korrelationsId( metadata.getKorrelationsId() == null ? "" : metadata.getKorrelationsId() )
-                .producentId( metadata.getProducentId() )
-                .publicerareId( metadata.getPublicerareId() )
-                .build();
+        //TODO: Utilize metadata.avsandare, metadata.kortnr, metadata.breadcrumbId
+        return leveransClient.getDataleveransByKorrelationId( metadata.getKonsument(), korrelationsId )
+                .map( r -> r.readEntity( String.class ) )
+                .onFailure().transform( e -> new MimerKlientException( FETCH_ERROR, e ) )
+                .await().indefinitely();
+    }
 
-        EncodeRequest request = EncodeRequest.builder()
-                .data( o )
-                .rawData( o )
-                .metadata( meta )
-                .build();
+    @Override
+    public String hamtaLeveransByUuid( UUID uuid, KonsumentMetadata metadata )
+    {
+        //TODO: Utilize metadata.avsandare, metadata.kortnr, metadata.breadcrumbId
+        return leveransClient.getDataDeliveryFromS3( metadata.getKonsument(), uuid.toString() )
+                .map( r -> r.readEntity( String.class ) )
+                .onFailure().transform( e -> new MimerKlientException( FETCH_ERROR, e ) )
+                .await().indefinitely();
+    }
 
-        // Encode
-        Dataleverans dataleverans;
-        try
-        {
-            dataleverans = codec.encode( request );
+    private UUID extractUUIDFromDataleveransRespons( Response response ){
+        try{
+            DataleveransRespons dataleveransRespons = response.readEntity( DataleveransRespons.class );
+            return dataleveransRespons.getLeveransId();
         }
         catch( Exception e )
         {
-            throw new MimerKlientException( ENCODE_DELIVERY_ERROR, e );
+            throw new MimerKlientException( DATALEVERANS_RESPONSE_PARSE_ERROR, e );
         }
-
-        String payload = dataTransformer.parseDataleveransToString( dataleverans );
-
-        return leveransClient.processDataleverans(
-                        payload,
-                        meta.getProducentId(),
-                        meta.getPublicerareId(),
-                        "dataleverans skickats från MimerKlient",
-                        ZonedDateTime.now().toString(),
-                        meta.getBreadcrumbId(),
-                        null,
-                        meta.getKorrelationsId()
-                )
-                .map( r -> r.readEntity( DataleveransSvar.class ) )
-                .onFailure()
-                .transform( e -> new MimerKlientException( DELIVERY_TRANSPORT_ERROR, e ) )
-                .await().indefinitely();
-    }
-
-    @Override
-    public String hamtaLeveransByKorrelationsId( String konsument, String korrelationsId )
-    {
-        return leveransClient.getDataleveransByKorrelationId( konsument, korrelationsId )
-                .map( r -> r.readEntity( String.class ) )
-                .onFailure().transform( e -> new MimerKlientException( FETCH_ERROR, e ) )
-                .await().indefinitely();
-    }
-
-    @Override
-    public String hamtaLeveransByUuid( String konsument, UUID uuid )
-    {
-        return leveransClient.getDataDeliveryFromS3( konsument, uuid.toString() )
-                .map( r -> r.readEntity( String.class ) )
-                .onFailure().transform( e -> new MimerKlientException( FETCH_ERROR, e ) )
-                .await().indefinitely();
     }
 }

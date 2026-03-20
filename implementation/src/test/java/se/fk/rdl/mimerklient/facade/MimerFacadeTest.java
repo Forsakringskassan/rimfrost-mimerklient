@@ -10,14 +10,15 @@ import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
-import se.fk.mimer.codec.v1.api.Codec;
 import se.fk.mimer.codec.v1.dto.Dataleverans;
 import se.fk.mimer.datamodel.v1.handlaggning.Handlaggning;
 import se.fk.mimer.datamodel.v1.yrkande.Yrkande;
 import se.fk.mimer.exceptions.MimerKlientException;
+import se.fk.mimer.model.KonsumentMetadata;
 import se.fk.mimer.model.ProducentMetadata;
-import se.fk.rdl.slussen.api.DataleveransApi;
-import se.fk.rdl.slussen.model.DataleveransSvar;
+import se.fk.rdl.mimerklient.fixtures.Fixtures;
+import se.fk.rdl.mimerklient.utils.DataTransformer;
+import se.fk.rdl.slussen.api.inreloop.DataleveransApi;
 
 import java.util.UUID;
 
@@ -25,11 +26,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.wildfly.common.Assert.assertTrue;
+import static se.fk.rdl.mimerklient.fixtures.Fixtures.DUMMY_UUID;
+import static se.fk.rdl.mimerklient.fixtures.Fixtures.KORRELATIONS_ID;
+import static se.fk.rdl.mimerklient.utils.ErrorMessages.DATALEVERANS_RESPONSE_PARSE_ERROR;
 import static se.fk.rdl.mimerklient.utils.ErrorMessages.DELIVERY_TRANSPORT_ERROR;
-import static se.fk.rdl.mimerklient.utils.ErrorMessages.ENCODE_DELIVERY_ERROR;
 import static se.fk.rdl.mimerklient.utils.ErrorMessages.FETCH_ERROR;
 
 @MockitoSettings( strictness = Strictness.LENIENT )
@@ -39,17 +43,14 @@ class MimerFacadeTest
     @Mock
     private static DataleveransApi dataleveransApi;
     @Mock
-    private static Codec codec;
+    private static DataTransformer dataTransformer;
 
-    private static final String KONSUMENT = "TestKonsument";
-    private static final String KORRELATIONSID = "TestKorrelationsId-5";
-    private static final UUID DUMMY_UUID = UUID.randomUUID();
+    private static final ProducentMetadata producentMetadata = Fixtures.createProducentmetadata();
+    private static final KonsumentMetadata konsumentMetadata = Fixtures.createKonsumentMetadata();
+    private static final Yrkande yrkande = Fixtures.createYrkande();
+    private static final Handlaggning handlaggning = Fixtures.createHandlaggning();
+    private static final Dataleverans DATALEVERANS = Fixtures.createDataleverans();
 
-    private ProducentMetadata producentMetadata;
-    private Yrkande yrkande;
-    private Handlaggning handlaggning;
-
-    private static final Dataleverans DATALEVERANS = Dataleverans.builder().build();
     private static final String FETCH_BODY = """
             {"data":[],"radata":"{\\"key\\":\\"value\\"}","metadata":{"id":null,"correlationId":null,"created":null,"deliveryDate":null,"producer":null,"publisher":null,"dataObjects":null,"rdlAppVersion":null,"contactPoint":null,"description":null,"s3Reference":null,"purgeDate":null,"mediaType":null,"breadcrumbId":null},"validated":true}
             """;
@@ -59,21 +60,29 @@ class MimerFacadeTest
     {
         MockitoAnnotations.openMocks( this );
 
-        producentMetadata = new ProducentMetadata( "TestProducent", "TestPubliserare", UUID.randomUUID(),
-                KORRELATIONSID );
-        yrkande = new Yrkande();
-        handlaggning = new Handlaggning();
+        when( dataTransformer.toDataLeverans( any(), any(), any() ) )
+                .thenReturn( DATALEVERANS );
 
-        when( codec.encode( any() ) ).thenReturn( DATALEVERANS );
-        when( dataleveransApi.processDataleverans( any(), any(), any(), any(), any(), any(), any(), any() ) )
+        when( dataTransformer.toHandlaggning( any( Handlaggning.class ) ) )
+                .thenReturn( handlaggning );
+
+        when( dataTransformer.toYrkande( any( Yrkande.class ) ) )
+                .thenReturn( yrkande );
+
+        when( dataleveransApi.processYrkandeDataleverans( anyString(), anyString(), anyString(), any() ) )
                 .thenReturn(
                         Uni.createFrom().item(
                                 Response.accepted().entity(
-                                        new DataleveransSvar(
-                                                "http://this-is-a-dummy-url",
-                                                "/dummy-endpoint",
-                                                DUMMY_UUID
-                                        )
+                                        Fixtures.createDataleveransRespons()
+                                ).build()
+                        )
+                );
+
+        when( dataleveransApi.processHandlaggningDataleverans( anyString(), anyString(), anyString(), any() ) )
+                .thenReturn(
+                        Uni.createFrom().item(
+                                Response.accepted().entity(
+                                        Fixtures.createDataleveransRespons()
                                 ).build()
                         )
                 );
@@ -95,7 +104,7 @@ class MimerFacadeTest
     @Test
     void clientIsNotNull()
     {
-        MimerFacade facade = new MimerFacade( dataleveransApi, codec );
+        MimerFacade facade = new MimerFacade( dataleveransApi, dataTransformer );
         assertNotNull( facade );
     }
 
@@ -104,21 +113,21 @@ class MimerFacadeTest
     @Test
     void sparaYrkande_successful()
     {
-        MimerFacade facade = new MimerFacade( dataleveransApi, codec );
+        MimerFacade facade = new MimerFacade( dataleveransApi, dataTransformer );
 
         UUID result = facade.sparaYrkande( yrkande, producentMetadata );
-        verify( dataleveransApi ).processDataleverans( any(), any(), any(), any(), any(), any(), any(), any() );
+        verify( dataleveransApi ).processYrkandeDataleverans( any(), any(), any(), any() );
         assertEquals( DUMMY_UUID, result );
     }
 
     @Test
     void sparaYrkande_serverError()
     {
-        MimerFacade facade = new MimerFacade( dataleveransApi, codec );
+        MimerFacade facade = new MimerFacade( dataleveransApi, dataTransformer );
 
         RuntimeException slussenError = new RuntimeException( "BOOM" );
 
-        when( dataleveransApi.processDataleverans( any(), any(), any(), any(), any(), any(), any(), any() ) )
+        when( dataleveransApi.processYrkandeDataleverans( any(), any(), any(), any() ) )
                 .thenReturn( Uni.createFrom().failure( slussenError ) );
 
         MimerKlientException thrown = assertThrows(
@@ -126,29 +135,51 @@ class MimerFacadeTest
                 () -> facade.sparaYrkande( yrkande, producentMetadata )
         );
 
-        verify( dataleveransApi ).processDataleverans( any(), any(), any(), any(), any(), any(), any(), any() );
+        verify( dataleveransApi ).processYrkandeDataleverans( any(), any(), any(), any() );
         assertTrue( thrown.getMessage().contains( DELIVERY_TRANSPORT_ERROR ) );
         assertEquals( slussenError, thrown.getCause() );
     }
 
     @Test
-    void sparaYrkande_codecError()
+    void sparaYrkande_parseError()
     {
-        MimerFacade facade = new MimerFacade( dataleveransApi, codec );
+        MimerFacade facade = new MimerFacade( dataleveransApi, dataTransformer );
 
-        RuntimeException codecError = new RuntimeException( "BOOM" );
-
-        when( codec.encode( any() ) )
-                .thenThrow( codecError );
+        when( dataleveransApi.processYrkandeDataleverans( anyString(), anyString(), anyString(), any() ) )
+                .thenReturn(
+                        Uni.createFrom().item(
+                                Response.accepted().entity(
+                                        """
+                                                {"this-will": "throw-error"}
+                                                """
+                                ).build()
+                        )
+                );
 
         MimerKlientException thrown = assertThrows(
                 MimerKlientException.class,
                 () -> facade.sparaYrkande( yrkande, producentMetadata )
         );
 
-        verify( codec ).encode( any() );
-        assertTrue( thrown.getMessage().contains( ENCODE_DELIVERY_ERROR ) );
-        assertEquals( codecError, thrown.getCause() );
+        verify( dataleveransApi ).processYrkandeDataleverans( any(), any(), any(), any() );
+        assertTrue( thrown.getMessage().contains( DATALEVERANS_RESPONSE_PARSE_ERROR ) );
+    }
+
+    @Test
+    void sparaYrkande_transformerError()
+    {
+        MimerFacade facade = new MimerFacade( dataleveransApi, dataTransformer );
+
+
+        MimerKlientException ex = new MimerKlientException( "BOOM" );
+
+        when( dataTransformer.toDataLeverans( any(), any(), any() ) )
+                .thenThrow( ex );
+
+        assertThrows(
+                MimerKlientException.class,
+                () -> facade.sparaYrkande( yrkande, producentMetadata )
+        );
     }
 
     /* === sparaHandlaggning() === */
@@ -156,21 +187,21 @@ class MimerFacadeTest
     @Test
     void sparaHandlaggning_successful()
     {
-        MimerFacade facade = new MimerFacade( dataleveransApi, codec );
+        MimerFacade facade = new MimerFacade( dataleveransApi, dataTransformer );
 
         UUID result = facade.sparaHandlaggning( handlaggning, producentMetadata );
-        verify( dataleveransApi ).processDataleverans( any(), any(), any(), any(), any(), any(), any(), any() );
+        verify( dataleveransApi ).processHandlaggningDataleverans( any(), any(), any(), any() );
         assertEquals( DUMMY_UUID, result );
     }
 
     @Test
     void sparaHandlaggning_serverError()
     {
-        MimerFacade facade = new MimerFacade( dataleveransApi, codec );
+        MimerFacade facade = new MimerFacade( dataleveransApi, dataTransformer );
 
         RuntimeException slussenError = new RuntimeException( "BOOM" );
 
-        when( dataleveransApi.processDataleverans( any(), any(), any(), any(), any(), any(), any(), any() ) )
+        when( dataleveransApi.processHandlaggningDataleverans( any(), any(), any(), any() ) )
                 .thenReturn( Uni.createFrom().failure( slussenError ) );
 
         MimerKlientException thrown = assertThrows(
@@ -178,29 +209,50 @@ class MimerFacadeTest
                 () -> facade.sparaHandlaggning( handlaggning, producentMetadata )
         );
 
-        verify( dataleveransApi ).processDataleverans( any(), any(), any(), any(), any(), any(), any(), any() );
+        verify( dataleveransApi ).processHandlaggningDataleverans( any(), any(), any(), any() );
         assertTrue( thrown.getMessage().contains( DELIVERY_TRANSPORT_ERROR ) );
         assertEquals( slussenError, thrown.getCause() );
     }
 
     @Test
-    void sparaHandlaggning_codecError()
+    void sparaHandlaggning_parseError()
     {
-        MimerFacade facade = new MimerFacade( dataleveransApi, codec );
+        MimerFacade facade = new MimerFacade( dataleveransApi, dataTransformer );
 
-        RuntimeException codecError = new RuntimeException( "BOOM" );
-
-        when( codec.encode( any() ) )
-                .thenThrow( codecError );
+        when( dataleveransApi.processHandlaggningDataleverans( anyString(), anyString(), anyString(), any() ) )
+                .thenReturn(
+                        Uni.createFrom().item(
+                                Response.accepted().entity(
+                                        """
+                                                {"this-will": "throw-error"}
+                                                """
+                                ).build()
+                        )
+                );
 
         MimerKlientException thrown = assertThrows(
                 MimerKlientException.class,
                 () -> facade.sparaHandlaggning( handlaggning, producentMetadata )
         );
 
-        verify( codec ).encode( any() );
-        assertTrue( thrown.getMessage().contains( ENCODE_DELIVERY_ERROR ) );
-        assertEquals( codecError, thrown.getCause() );
+        verify( dataleveransApi ).processHandlaggningDataleverans( any(), any(), any(), any() );
+        assertTrue( thrown.getMessage().contains( DATALEVERANS_RESPONSE_PARSE_ERROR ) );
+    }
+
+    @Test
+    void sparaHandlaggning_transformerError()
+    {
+        MimerFacade facade = new MimerFacade( dataleveransApi, dataTransformer );
+
+        MimerKlientException ex = new MimerKlientException( "BOOM" );
+
+        when( dataTransformer.toDataLeverans( any(), any(), any() ) )
+                .thenThrow( ex );
+
+        assertThrows(
+                MimerKlientException.class,
+                () -> facade.sparaHandlaggning( handlaggning, producentMetadata )
+        );
     }
 
     /* === hamtaLeveransByKorrelationsId() === */
@@ -208,9 +260,9 @@ class MimerFacadeTest
     @Test
     void hamtaLeveransByKorrelationsId_successful()
     {
-        MimerFacade facade = new MimerFacade( dataleveransApi, codec );
+        MimerFacade facade = new MimerFacade( dataleveransApi, dataTransformer );
 
-        String result = facade.hamtaLeveransByKorrelationsId( KONSUMENT, KORRELATIONSID );
+        String result = facade.hamtaLeveransByKorrelationsId( KORRELATIONS_ID, konsumentMetadata );
         verify( dataleveransApi ).getDataleveransByKorrelationId( any(), any() );
         assertEquals( FETCH_BODY, result );
     }
@@ -218,7 +270,7 @@ class MimerFacadeTest
     @Test
     void hamtaLeveransByKorrelationsId_serverError()
     {
-        MimerFacade facade = new MimerFacade( dataleveransApi, codec );
+        MimerFacade facade = new MimerFacade( dataleveransApi, dataTransformer );
 
         RuntimeException serverError = new RuntimeException( "BOOM" );
 
@@ -227,7 +279,7 @@ class MimerFacadeTest
 
         MimerKlientException thrown = assertThrows(
                 MimerKlientException.class,
-                () -> facade.hamtaLeveransByKorrelationsId( KONSUMENT, KORRELATIONSID )
+                () -> facade.hamtaLeveransByKorrelationsId( KORRELATIONS_ID, konsumentMetadata )
         );
 
         verify( dataleveransApi ).getDataleveransByKorrelationId( any(), any() );
@@ -240,9 +292,9 @@ class MimerFacadeTest
     @Test
     void hamtaLeveransByUuid_successful()
     {
-        MimerFacade facade = new MimerFacade( dataleveransApi, codec );
+        MimerFacade facade = new MimerFacade( dataleveransApi, dataTransformer );
 
-        String result = facade.hamtaLeveransByUuid( KONSUMENT, DUMMY_UUID );
+        String result = facade.hamtaLeveransByUuid( DUMMY_UUID, konsumentMetadata );
         verify( dataleveransApi ).getDataDeliveryFromS3( any(), any() );
         assertEquals( FETCH_BODY, result );
     }
@@ -250,7 +302,7 @@ class MimerFacadeTest
     @Test
     void hamtaLeveransByUuid_serverError()
     {
-        MimerFacade facade = new MimerFacade( dataleveransApi, codec );
+        MimerFacade facade = new MimerFacade( dataleveransApi, dataTransformer );
 
         RuntimeException serverError = new RuntimeException( "BOOM" );
 
@@ -259,7 +311,7 @@ class MimerFacadeTest
 
         MimerKlientException thrown = assertThrows(
                 MimerKlientException.class,
-                () -> facade.hamtaLeveransByUuid( KONSUMENT, DUMMY_UUID )
+                () -> facade.hamtaLeveransByUuid( DUMMY_UUID, konsumentMetadata )
         );
 
         verify( dataleveransApi ).getDataDeliveryFromS3( any(), any() );

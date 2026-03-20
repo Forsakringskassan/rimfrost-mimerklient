@@ -2,6 +2,7 @@ package se.fk.mimer;
 
 import se.fk.mimer.datamodel.v1.handlaggning.Handlaggning;
 import se.fk.mimer.datamodel.v1.yrkande.Yrkande;
+import se.fk.mimer.model.KonsumentMetadata;
 import se.fk.mimer.model.ProducentMetadata;
 
 import java.util.UUID;
@@ -50,11 +51,11 @@ public interface MimerClient
      * Om inga objekt hittas retuneras en tom lista.
      * <p>
      *
-     * @param konsument      Vem är du som konsument, typsikt delsystemsförkortning (SJP/UFR/BOB/EXA).
      * @param korrelationsId Korrelations ID't för leveransen som ska hämtas
+     * @param metadata       Metadata för anropet
      * @return Den specificerade dataleveransen som en JSON (på strängformat)
      */
-    String hamtaLeveransByKorrelationsId( String konsument, String korrelationsId );
+    String hamtaLeveransByKorrelationsId( String korrelationsId, KonsumentMetadata metadata );
 
     /**
      * hamtaLeveransByUuid tar emot ett UUID och retunerar en lista med dataobjekt som korrelerar med det angivna
@@ -62,9 +63,9 @@ public interface MimerClient
      * Om inga objekt hittas retuneras en tom lista.
      * <p>
      *
-     * @param konsument Vem är du som konsument, typsikt delsystemsförkortning (SJP/UFR/BOB/EXA).
-     * @param uuid      ID't på leveransen som ska hämtas
+     * @param uuid     ID't på leveransen som ska hämtas
+     * @param metadata Metadata för anropet
      * @return Den specificerade dataleveransen som en JSON (på strängformat)
      */
-    String hamtaLeveransByUuid( String konsument, UUID uuid );
+    String hamtaLeveransByUuid( UUID uuid, KonsumentMetadata metadata );
 }

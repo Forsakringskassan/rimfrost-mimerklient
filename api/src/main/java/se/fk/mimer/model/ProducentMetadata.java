@@ -1,41 +1,59 @@
 package se.fk.mimer.model;
 
-import io.smallrye.common.constraint.NotNull;
 import io.smallrye.common.constraint.Nullable;
 import jakarta.validation.constraints.NotBlank;
-import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.experimental.Accessors;
 
 import java.util.UUID;
 
 /**
- * Används vid dataleveranser och används som metadata kring leveransen.
- * <p>
+ * Representerar metadata gällande dataleveranser.
  *
- * producentId   Vem/vilket system har producerat datan, typsikt delsystemsförkortning (SJP/UFR/BOB/EXA).
- * <p>
- * publicerareId Beskriver vilken tjänst som har publicerat datan till Mimer.
- * <p>
- * breadcrumbId används för att få spårbarhet genom hela anropsflödet.
- * <p>
- * korrelationsId är ett valfritt ID som man vill kunna använda för att identifiera sin dataleverans.
+ * <p><strong>Obligatoriska fält:</strong>
+ * <ul>
+ *   <li>{@code avsandare} - Avsändare som motsvarar vem eller vart anropet har skickats ifrån.</li>
+ *   <li>{@code kortnr} - Kortnr från den som skickat anropet (handläggarens kortnummer)</li>
+ *   <li>{@code breadcrumbId} - Används för att få spårbarhet genom hela anropsflödet.</li>
+ *   <li>{@code producent} - Vem/vilket system har producerat datan, typsikt delsystemsförkortning (SJP/UFR/BOB/EXA)
+ *   .</li>
+ *   <li>{@code publicerare} - Beskriver vilken tjänst som har publicerat datan till Mimer.</li>
+ * </ul>
+ *
+ * <p><strong>Frivilliga fält:</strong>
+ * <ul>
+ *   <li>{@code korrelationsId} - Valfritt ID som man vill kunna använda för att identifiera sin dataleverans</li>
+ * </ul>
+ *
  */
-@AllArgsConstructor
-@NoArgsConstructor
+@NoArgsConstructor( force = true )
+@Accessors( chain = true )
+@EqualsAndHashCode( callSuper = true )
 @Getter
 @Setter
-public class ProducentMetadata
+public class ProducentMetadata extends Metadata
 {
-    @NotBlank
-    private String producentId;
+    @Builder
+    public ProducentMetadata(
+            String avsandare, String kortnr, UUID breadcrumbId,
+            String producent, String publicerare, @Nullable String korrelationsId
+    )
+    {
+        super( avsandare, kortnr, breadcrumbId );
+        this.producent = producent;
+        this.publicerare = publicerare;
+        this.korrelationsId = korrelationsId;
+    }
 
     @NotBlank
-    private String publicerareId;
+    private String producent;
 
-    @NotNull
-    private UUID breadcrumbId;
+    @NotBlank
+    private String publicerare;
 
     @Nullable
     private String korrelationsId;  //optional

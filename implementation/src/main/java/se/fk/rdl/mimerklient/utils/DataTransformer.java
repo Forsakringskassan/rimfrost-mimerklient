@@ -1,35 +1,88 @@
 package se.fk.rdl.mimerklient.utils;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ObjectWriter;
-import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
-import jakarta.enterprise.context.ApplicationScoped;
+import se.fk.mimer.codec.v1.api.Codec;
+import se.fk.mimer.codec.v1.api.EncodeRequest;
 import se.fk.mimer.codec.v1.dto.Dataleverans;
+import se.fk.mimer.codec.v1.dto.Metadata;
+import se.fk.mimer.datamodel.v1.handlaggning.Handlaggning;
+import se.fk.mimer.datamodel.v1.yrkande.Yrkande;
 import se.fk.mimer.exceptions.MimerKlientException;
+import se.fk.mimer.model.ProducentMetadata;
 
-@ApplicationScoped
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.UUID;
+
+import static se.fk.rdl.mimerklient.utils.ErrorMessages.ENCODE_DELIVERY_ERROR;
+
 public class DataTransformer
 {
 
-    ObjectMapper objectMapper;
+    private final Codec codec;
 
-    public DataTransformer( ObjectMapper objectMapper )
+    public DataTransformer( Codec codec )
     {
-        this.objectMapper = objectMapper;
-        this.objectMapper.registerModule( new Jdk8Module() );
+        this.codec = codec;
     }
 
-    public String parseDataleveransToString( Dataleverans dataDelivery )
+    public <H extends Handlaggning> Handlaggning toHandlaggning( H extendedHandlaggning )
     {
-        ObjectWriter ow = objectMapper.writer().withDefaultPrettyPrinter();
+        return new Handlaggning(
+                extendedHandlaggning.getId(),
+                extendedHandlaggning.getRevision(),
+                extendedHandlaggning.getAvslutad().orElse( null ),
+                extendedHandlaggning.getSkapad().orElse( null ),
+                extendedHandlaggning.getYrkandeIds(),
+                extendedHandlaggning.getYrkanden(),
+                extendedHandlaggning.getArendeId().orElse( null )
+
+        );
+    }
+
+    public <Y extends Yrkande> Yrkande toYrkande( Y extendedYrkande )
+    {
+        return new Yrkande(
+                extendedYrkande.getId(),
+                extendedYrkande.getRevision(),
+                extendedYrkande.getYrkandeStatus().orElse( null ),
+                extendedYrkande.getAvsikt().orElse( null ),
+                extendedYrkande.getAndringsorsak().orElse( null ),
+                extendedYrkande.getyrkandeDatum().orElse( null ),
+                extendedYrkande.getPeriod().orElse( null ),
+                extendedYrkande.getBeslut().orElse( null ),
+                extendedYrkande.getDelgivning().orElse( null ),
+                extendedYrkande.getAvserErbjudande().orElse( null ),
+                extendedYrkande.getProdukt().orElse( null ),
+                extendedYrkande.getPersoner().orElse( new ArrayList<>() ),
+                extendedYrkande.getProduceradeResultat().orElse( new ArrayList<>() ),
+                extendedYrkande.getRoller()
+        );
+    }
+
+    public Dataleverans toDataLeverans( Object data, Object rawData, ProducentMetadata metadata )
+    {
+        Metadata meta = Metadata.builder()
+                .breadcrumbId( metadata.getBreadcrumbId().toString() )
+                .createdAt( Instant.now() )
+                .eventId( UUID.randomUUID().toString() )
+                .korrelationsId( metadata.getKorrelationsId() == null ? "" : metadata.getKorrelationsId() )
+                .producentId( metadata.getProducent() )
+                .publicerareId( metadata.getPublicerare() )
+                .build();
+
+        EncodeRequest request = EncodeRequest.builder()
+                .data( data )
+                .rawData( rawData )
+                .metadata( meta )
+                .build();
+
         try
         {
-            return ow.writeValueAsString( dataDelivery );
+            return codec.encode( request );
         }
-        catch( JsonProcessingException e )
+        catch( Exception e )
         {
-            throw new MimerKlientException( "Failed to parse dataleverans to string", e );
+            throw new MimerKlientException( ENCODE_DELIVERY_ERROR, e );
         }
     }
 }
