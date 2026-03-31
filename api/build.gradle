@@ -38,8 +38,9 @@ test {
 publishing {
     publications {
         api(MavenPublication) {
-            artifactId = "mimer-klient-api" //"${artifact}"
-            version = "${version}"
+            groupId = group+".klient"
+            artifactId = 'api'
+            version = version
             from components.java
         }
     }

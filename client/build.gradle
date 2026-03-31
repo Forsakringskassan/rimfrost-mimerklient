@@ -14,9 +14,10 @@ dependencies {
 
 publishing {
     publications {
-        client(MavenPublication) {
-            artifactId = "${artifact}"
-            version = "${version}"
+        lib(MavenPublication) {
+            groupId = group+".klient"
+            artifactId = 'lib'
+            version = version
 
             from components.java
         }

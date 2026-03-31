@@ -43,8 +43,9 @@ dependencies {
 publishing {
     publications {
         implementation(MavenPublication) {
-            artifactId = "mimer-klient-implementation" //"${artifact}"
-            version = "${version}"
+            groupId = group+".klient"
+            artifactId = 'implementation'
+            version = version
             from components.java
         }
     }
