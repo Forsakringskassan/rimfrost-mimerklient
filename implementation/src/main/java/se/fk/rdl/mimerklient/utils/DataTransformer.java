@@ -1,6 +1,8 @@
 package se.fk.rdl.mimerklient.utils;
 
-import se.fk.mimer.codec.v1.api.Codec;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import se.fk.mimer.codec.v1.api.CodecComponents;
 import se.fk.mimer.codec.v1.api.EncodeRequest;
 import se.fk.mimer.codec.v1.dto.Dataleverans;
 import se.fk.mimer.codec.v1.dto.Metadata;
@@ -8,9 +10,13 @@ import se.fk.mimer.datamodel.v1.handlaggning.Handlaggning;
 import se.fk.mimer.datamodel.v1.yrkande.Yrkande;
 import se.fk.mimer.exceptions.MimerKlientException;
 import se.fk.mimer.model.ProducentMetadata;
+import se.fk.rdl.mimerklient.factory.ObjectMapperFactory;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Base64;
+import java.util.List;
 import java.util.UUID;
 
 import static se.fk.rdl.mimerklient.utils.ErrorMessages.ENCODE_DELIVERY_ERROR;
@@ -18,9 +24,10 @@ import static se.fk.rdl.mimerklient.utils.ErrorMessages.ENCODE_DELIVERY_ERROR;
 public class DataTransformer
 {
 
-    private final Codec codec;
+    private final CodecComponents codec;
+    private final static ObjectMapper mapper = ObjectMapperFactory.defaultMapper();
 
-    public DataTransformer( Codec codec )
+    public DataTransformer( CodecComponents codec )
     {
         this.codec = codec;
     }
@@ -78,11 +85,50 @@ public class DataTransformer
 
         try
         {
-            return codec.encode( request );
+            return codec.getCodec().encode( request );
         }
         catch( Exception e )
         {
             throw new MimerKlientException( ENCODE_DELIVERY_ERROR, e );
         }
+    }
+
+    public String toRawDataUtf8String( byte[] bytes )
+    {
+        try
+        {
+            String parsedData = new String( bytes, StandardCharsets.UTF_8 );
+            JsonNode parsedNode = mapper.readTree( parsedData );
+            JsonNode rawData = parsedNode.path("rawData");
+            if( rawData == null || rawData.isEmpty() )
+            {
+                return parsedNode.path("radata").toString();
+            }
+            return rawData.toString();
+        }
+        catch( Exception e )
+        {
+            throw new MimerKlientException( "An error occurred parsing the response to JSON.", e );
+        }
+    }
+
+    public List<String> toByteArrayFromStringList(List<String> elements )
+    {
+        List<String> stringList = new ArrayList<>();
+        try
+        {
+            for( String element : elements )
+            {
+                byte[] decodedBytes = Base64.getUrlDecoder().decode(element);
+                String jsonString = toRawDataUtf8String( decodedBytes );
+                JsonNode node = mapper.readTree(jsonString);
+                stringList.add( node.toString() );
+            }
+        }
+        catch ( Exception e )
+        {
+            throw new MimerKlientException( "An error occurred when parsing a list to JSON.", e);
+        }
+        return stringList;
     }
 }

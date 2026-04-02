@@ -59,20 +59,21 @@ Biblioteket distribueras via Försäkringskassans [Nexus-repository](https://jav
 
 ## Installation
 
-GroupId: se.fk.mimer   
-ArtifactId: mimer-klient  
-Version: 0.3.0  
+GroupId: se.fk.mimer.klient  
+ArtifactId: lib  
+Version: 0.3.2  
 
-För att använda klientbiblioteket behöver den importeras som en dependency i `build.gradle`.  
+För att använda klientbiblioteket behöver den importeras som en dependency i `build.gradle`.
+Version 0.3.2 är dock fortfarande under mycket utveckling även om det inte ska vara fallet för slutversionen så behöver även modellerna importeras för tillfället.
 
 Exempel för Gradle: 
 
 ```java
 dependencies {
-    implementation 'se.fk.mimer:mimer-klient:0.3.0'
+    implementation 'se.fk.mimer.klient:lib:0.3.2'
+    implementation 'se.fk.mimer.models:models-v1:0.1.3'
 }
 ```
-
 ## Snabbstart
 
 Exempel på hur du snabbt kommer igång och gör ett första anrop.
@@ -81,24 +82,76 @@ Exempel på hur du snabbt kommer igång och gör ett första anrop.
 2. Anropa API:et
 3. Hantera resultatet
 
+Att notera; Mimer verifierar att anropen kommer från en godkänd producent så en platshållare används i exemplet nedan. "DEV" behöver ersättas med en godkänd förmåns delsystemsförkortning för faktiskt användning.
+
 Exempel: 
 
 ```java
-    public void MimerClientExample() throws URISyntaxException
-    {
-        URI baseUri = new URI( "http://mimer-utv.apps.fkdatadev.sfa.se/" );
-        MimerClientConfig cfg = new MimerClientConfig( baseUri );
+import jakarta.enterprise.context.ApplicationScoped;
+import se.fk.mimer.MimerClient;
+import se.fk.mimer.MimerClientConfig;
+import se.fk.mimer.MimerClientFactory;
 
-        MimerClient client = MimerClientFactory.create( cfg );
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.List;
+import java.util.UUID;
 
-        //Spara yrkande
-        ProducentMetada metadata = new ProducentMetada();
-        Yrkande yrkande = new Yrkande();                    //Kan även vara en subtyp av 'Yrkande'
+import se.fk.mimer.datamodel.v1.yrkande.Yrkande;
+import se.fk.mimer.model.KonsumentMetadata;
+import se.fk.mimer.model.ProducentMetadata;
 
-        UUID id = client.sparaYrkande( yrkande, metadata );
+public class MimerClientExample {
 
-        System.out.println(id);
-    }
+  public MimerClientExample()
+  {}
+
+  public void mimerClientExampleMethod() throws URISyntaxException
+  {
+    URI baseUri = new URI( "http://mimer-utv.apps.fkdatadev.sfa.se/" );
+    MimerClientConfig cfg = new MimerClientConfig( baseUri );
+
+    MimerClient client = MimerClientFactory.create( cfg );
+
+    //Spara yrkande, få tillbaka ett leveransId i konsollen.
+    ProducentMetadata metadata = new ProducentMetadata();
+    metadata.setAvsandare("DEV");
+    metadata.setBreadcrumbId(UUID.randomUUID());
+    metadata.setKortnr("123123");
+    metadata.setProducent("DEV");
+    metadata.setPublicerare("DEMOSERVICE");
+
+    // Valfritt: skapa ett korrelationsId och binda sändningen till.
+    String korrelationsId = UUID.randomUUID().toString();
+    metadata.setKorrelationsId(korrelationsId);
+
+    //Kan även vara en subtyp av 'Yrkande'.
+    Yrkande yrkande = new Yrkande();
+    yrkande.setId(UUID.randomUUID());
+    yrkande.setRevision(1);
+
+    UUID id = client.sparaYrkande( yrkande, metadata );
+    System.out.println(id);
+
+    // Nu, hämta vårt Yrkande med leveransId.
+    KonsumentMetadata konsumentMetadata = new KonsumentMetadata();
+    konsumentMetadata.setAvsandare("DEV");
+    konsumentMetadata.setKortnr("123123");
+    konsumentMetadata.setBreadcrumbId(UUID.randomUUID());
+    konsumentMetadata.setKonsument("DEV");
+
+    String rawData = client.hamtaLeveransByUuid(id, konsumentMetadata);
+    
+    // rawData kommer som en JSON i strängformat i konsollen.
+    System.out.println(rawData);
+
+    // Till sist, hämta med korrelationsId
+    List<String> rawDataList = client.hamtaLeveransByKorrelationsId(korrelationsId, konsumentMetadata);
+    
+    //Listan kommer som en JSON lista av strängar, varje sträng är ett objekt i JSON format.
+    System.out.println(rawDataList);
+  }
+}
 ```
 
 ## Grundläggande användning

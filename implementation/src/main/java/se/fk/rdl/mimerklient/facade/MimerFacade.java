@@ -1,5 +1,6 @@
 package se.fk.rdl.mimerklient.facade;
 
+import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.Response;
 import se.fk.mimer.codec.v1.dto.Dataleverans;
 import se.fk.mimer.datamodel.v1.handlaggning.Handlaggning;
@@ -11,6 +12,7 @@ import se.fk.rdl.mimerklient.utils.DataTransformer;
 import se.fk.rdl.slussen.api.inreloop.DataleveransApi;
 import se.fk.rdl.slussen.model.DataleveransRespons;
 
+import java.util.List;
 import java.util.UUID;
 
 import static se.fk.rdl.mimerklient.utils.ErrorMessages.DATALEVERANS_RESPONSE_PARSE_ERROR;
@@ -64,11 +66,14 @@ public class MimerFacade implements se.fk.mimer.MimerClient
     }
 
     @Override
-    public String hamtaLeveransByKorrelationsId( String korrelationsId, KonsumentMetadata metadata )
+    public List<String> hamtaLeveransByKorrelationsId( String korrelationsId, KonsumentMetadata metadata )
     {
-        //TODO: Utilize metadata.avsandare, metadata.kortnr, metadata.breadcrumbId
-        return leveransClient.getDataleveransByKorrelationId( metadata.getKonsument(), korrelationsId )
-                .map( r -> r.readEntity( String.class ) )
+        return leveransClient.getDataleveransByKorrelationId( metadata.getKonsument(),
+                        metadata.getAvsandare(),
+                        metadata.getKortnr(),
+                        metadata.getBreadcrumbId().toString(),
+                        korrelationsId )
+                .map( r -> dataTransformer.toByteArrayFromStringList( r.readEntity(new GenericType<List<String>>() {} ) ) )
                 .onFailure().transform( e -> new MimerKlientException( FETCH_ERROR, e ) )
                 .await().indefinitely();
     }
@@ -76,9 +81,12 @@ public class MimerFacade implements se.fk.mimer.MimerClient
     @Override
     public String hamtaLeveransByUuid( UUID uuid, KonsumentMetadata metadata )
     {
-        //TODO: Utilize metadata.avsandare, metadata.kortnr, metadata.breadcrumbId
-        return leveransClient.getDataDeliveryFromS3( metadata.getKonsument(), uuid.toString() )
-                .map( r -> r.readEntity( String.class ) )
+        return leveransClient.getDataDeliveryFromS3( metadata.getKonsument(),
+                        metadata.getAvsandare(),
+                        metadata.getKortnr(),
+                        metadata.getBreadcrumbId().toString() ,
+                        uuid.toString() )
+                 .map( r -> dataTransformer.toRawDataUtf8String( r.readEntity(byte[].class ) ) )
                 .onFailure().transform( e -> new MimerKlientException( FETCH_ERROR, e ) )
                 .await().indefinitely();
     }

@@ -1,7 +1,9 @@
 package se.fk.rdl.mimerklient.factory;
 
 import se.fk.mimer.codec.v1.api.Codec;
+import se.fk.mimer.codec.v1.api.CodecComponents;
 import se.fk.mimer.codec.v1.api.MimerCodecFactory;
+import se.fk.mimer.codec.v1.jsonld.PayloadInspector;
 import se.fk.mimer.exceptions.MimerKlientException;
 import se.fk.rdl.mimerklient.utils.DataTransformer;
 
@@ -15,16 +17,16 @@ public final class DataTransformerFactory
 
     public static DataTransformer defaultTransformer()
     {
-        Codec codec;
+        CodecComponents components;
         try
         {
-            codec = MimerCodecFactory.create().getCodec();
+            components = MimerCodecFactory.create();
         }
         catch( Exception e )
         {
             throw new MimerKlientException( CODEC_CREATION_ERROR, e );
         }
-        return new DataTransformer( codec );
+        return new DataTransformer( components );
     }
 }
 

@@ -20,6 +20,7 @@ import se.fk.rdl.mimerklient.fixtures.Fixtures;
 import se.fk.rdl.mimerklient.utils.DataTransformer;
 import se.fk.rdl.slussen.api.inreloop.DataleveransApi;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -52,7 +53,14 @@ class MimerFacadeTest
     private static final Dataleverans DATALEVERANS = Fixtures.createDataleverans();
 
     private static final String FETCH_BODY = """
-            {"data":[],"radata":"{\\"key\\":\\"value\\"}","metadata":{"id":null,"correlationId":null,"created":null,"deliveryDate":null,"producer":null,"publisher":null,"dataObjects":null,"rdlAppVersion":null,"contactPoint":null,"description":null,"s3Reference":null,"purgeDate":null,"mediaType":null,"breadcrumbId":null},"validated":true}
+            {
+                 "data": {
+                     "test": "ThisIsData"
+                 },
+                 "rawData": {
+                    "test": "ThisIsRawData"
+                 }
+            }
             """;
 
     @BeforeEach
@@ -68,6 +76,12 @@ class MimerFacadeTest
 
         when( dataTransformer.toYrkande( any( Yrkande.class ) ) )
                 .thenReturn( yrkande );
+
+        when( dataTransformer.toRawDataUtf8String( any( byte[].class ) ) )
+                .thenReturn( FETCH_BODY );
+
+        when( dataTransformer.toByteArrayFromStringList( any( List.class ) ) )
+                .thenReturn( List.of(FETCH_BODY, FETCH_BODY, FETCH_BODY ) );
 
         when( dataleveransApi.processYrkandeDataleverans( anyString(), anyString(), anyString(), any() ) )
                 .thenReturn(
@@ -87,16 +101,16 @@ class MimerFacadeTest
                         )
                 );
 
-        when( dataleveransApi.getDataleveransByKorrelationId( any(), any() ) )
+        when( dataleveransApi.getDataleveransByKorrelationId( any(), any(), any(), any(), any() ) )
                 .thenReturn(
                         Uni.createFrom().item(
-                                Response.ok().entity( FETCH_BODY ).build()
+                                Response.ok().entity( List.of( FETCH_BODY.getBytes(), FETCH_BODY.getBytes(), FETCH_BODY.getBytes() ) ).build()
                         )
                 );
-        when( dataleveransApi.getDataDeliveryFromS3( any(), any() ) )
+        when( dataleveransApi.getDataDeliveryFromS3( any(), any(), any(), any(), any() ) )
                 .thenReturn(
                         Uni.createFrom().item(
-                                Response.ok().entity( FETCH_BODY ).build()
+                                Response.ok().entity( FETCH_BODY.getBytes() ).build()
                         )
                 );
     }
@@ -262,9 +276,12 @@ class MimerFacadeTest
     {
         MimerFacade facade = new MimerFacade( dataleveransApi, dataTransformer );
 
-        String result = facade.hamtaLeveransByKorrelationsId( KORRELATIONS_ID, konsumentMetadata );
-        verify( dataleveransApi ).getDataleveransByKorrelationId( any(), any() );
-        assertEquals( FETCH_BODY, result );
+        List<String> result = facade.hamtaLeveransByKorrelationsId( KORRELATIONS_ID, konsumentMetadata );
+        verify( dataleveransApi ).getDataleveransByKorrelationId( any(), any(), any(), any(), any() );
+        assertEquals(3, result.size() );
+        assertEquals( FETCH_BODY, result.get(0) );
+        assertEquals( FETCH_BODY, result.get(1) );
+        assertEquals( FETCH_BODY, result.get(2) );
     }
 
     @Test
@@ -274,7 +291,7 @@ class MimerFacadeTest
 
         RuntimeException serverError = new RuntimeException( "BOOM" );
 
-        when( dataleveransApi.getDataleveransByKorrelationId( any(), any() ) )
+        when( dataleveransApi.getDataleveransByKorrelationId( any(), any(), any(), any(), any() ) )
                 .thenReturn( Uni.createFrom().failure( serverError ) );
 
         MimerKlientException thrown = assertThrows(
@@ -282,7 +299,7 @@ class MimerFacadeTest
                 () -> facade.hamtaLeveransByKorrelationsId( KORRELATIONS_ID, konsumentMetadata )
         );
 
-        verify( dataleveransApi ).getDataleveransByKorrelationId( any(), any() );
+        verify( dataleveransApi ).getDataleveransByKorrelationId( any(), any(), any(), any(), any() );
         assertTrue( thrown.getMessage().contains( FETCH_ERROR ) );
         assertEquals( serverError, thrown.getCause() );
     }
@@ -295,7 +312,7 @@ class MimerFacadeTest
         MimerFacade facade = new MimerFacade( dataleveransApi, dataTransformer );
 
         String result = facade.hamtaLeveransByUuid( DUMMY_UUID, konsumentMetadata );
-        verify( dataleveransApi ).getDataDeliveryFromS3( any(), any() );
+        verify( dataleveransApi ).getDataDeliveryFromS3( any(), any(), any(), any(), any() );
         assertEquals( FETCH_BODY, result );
     }
 
@@ -306,7 +323,7 @@ class MimerFacadeTest
 
         RuntimeException serverError = new RuntimeException( "BOOM" );
 
-        when( dataleveransApi.getDataDeliveryFromS3( any(), any() ) )
+        when( dataleveransApi.getDataDeliveryFromS3( any(), any(), any(), any(), any() ) )
                 .thenReturn( Uni.createFrom().failure( serverError ) );
 
         MimerKlientException thrown = assertThrows(
@@ -314,7 +331,7 @@ class MimerFacadeTest
                 () -> facade.hamtaLeveransByUuid( DUMMY_UUID, konsumentMetadata )
         );
 
-        verify( dataleveransApi ).getDataDeliveryFromS3( any(), any() );
+        verify( dataleveransApi ).getDataDeliveryFromS3( any(), any(), any(), any(), any() );
         assertTrue( thrown.getMessage().contains( FETCH_ERROR ) );
         assertEquals( serverError, thrown.getCause() );
     }

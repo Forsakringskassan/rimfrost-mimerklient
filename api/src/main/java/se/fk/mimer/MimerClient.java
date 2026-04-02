@@ -5,6 +5,7 @@ import se.fk.mimer.datamodel.v1.yrkande.Yrkande;
 import se.fk.mimer.model.KonsumentMetadata;
 import se.fk.mimer.model.ProducentMetadata;
 
+import java.util.List;
 import java.util.UUID;
 
 public interface MimerClient
@@ -55,7 +56,7 @@ public interface MimerClient
      * @param metadata       Metadata för anropet
      * @return Den specificerade dataleveransen som en JSON (på strängformat)
      */
-    String hamtaLeveransByKorrelationsId( String korrelationsId, KonsumentMetadata metadata );
+    List<String> hamtaLeveransByKorrelationsId(String korrelationsId, KonsumentMetadata metadata );
 
     /**
      * hamtaLeveransByUuid tar emot ett UUID och retunerar en lista med dataobjekt som korrelerar med det angivna
