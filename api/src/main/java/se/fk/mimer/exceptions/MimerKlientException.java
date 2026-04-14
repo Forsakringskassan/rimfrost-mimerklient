@@ -26,6 +26,12 @@ public class MimerKlientException extends RuntimeException
         this.httpStatusCode = httpStatusCode;
     }
 
+    public MimerKlientException( String message, int httpStatusCode )
+    {
+        super( message );
+        this.httpStatusCode = httpStatusCode;
+    }
+
     public MimerKlientException( String message )
     {
         super( message );

@@ -56,7 +56,7 @@ public interface MimerClient
      * @param metadata       Metadata för anropet
      * @return Den specificerade dataleveransen som en JSON (på strängformat)
      */
-    List<String> hamtaLeveransByKorrelationsId(String korrelationsId, KonsumentMetadata metadata );
+    List<String> hamtaLeveransByKorrelationsId( String korrelationsId, KonsumentMetadata metadata );
 
     /**
      * hamtaLeveransByUuid tar emot ett UUID och retunerar en lista med dataobjekt som korrelerar med det angivna

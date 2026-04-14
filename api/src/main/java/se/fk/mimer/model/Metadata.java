@@ -1,11 +1,6 @@
 package se.fk.mimer.model;
 
-import io.smallrye.common.constraint.NotNull;
-import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 
 import java.util.UUID;
 
@@ -20,25 +15,35 @@ import java.util.UUID;
  * </ul>
  *
  */
-@NoArgsConstructor( force = true )
-@Accessors( chain = true )
 @Getter
-@Setter
 public abstract class Metadata
 {
     protected Metadata( String avsandare, String kortnr, UUID breadcrumbId )
     {
-        this.avsandare = avsandare;
-        this.kortnr = kortnr;
-        this.breadcrumbId = breadcrumbId;
+        this.avsandare = requireNonBlank( avsandare, "avsandare" );
+        this.kortnr = requireNonBlank( kortnr, "kortnr" );
+        this.breadcrumbId = (UUID) requireNotNull( breadcrumbId, "breadcrumbId" );
     }
 
-    @NotBlank
-    private String avsandare;
+    private final String avsandare;
+    private final String kortnr;
+    private final UUID breadcrumbId;
 
-    @NotBlank
-    private String kortnr;
+    protected static String requireNonBlank( String value, String fieldName )
+    {
+        if( value == null || value.isBlank() )
+        {
+            throw new IllegalArgumentException( fieldName + " must not be null or blank" );
+        }
+        return value;
+    }
 
-    @NotNull
-    private UUID breadcrumbId;
+    protected static Object requireNotNull( Object value, String fieldName )
+    {
+        if( value == null )
+        {
+            throw new IllegalArgumentException( fieldName + " must not be null or blank" );
+        }
+        return value;
+    }
 }

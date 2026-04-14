@@ -6,7 +6,7 @@ import se.fk.mimer.datamodel.v1.handlaggning.Handlaggning;
 import se.fk.mimer.datamodel.v1.yrkande.Yrkande;
 import se.fk.mimer.model.KonsumentMetadata;
 import se.fk.mimer.model.ProducentMetadata;
-import se.fk.rdl.slussen.model.DataleveransRespons;
+import se.fk.rdl.mimerklient.rest.dto.DataleveransRespons;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -39,7 +39,8 @@ public class Fixtures
                 .build();
     }
 
-    public static DataleveransRespons createDataleveransRespons(){
+    public static DataleveransRespons createDataleveransRespons()
+    {
         return DataleveransRespons.builder()
                 .url( "http://this-is-a-dummy-url" )
                 .relativUrl( "/dummy-endpoint" )
@@ -61,24 +62,13 @@ public class Fixtures
 
     public static ProducentMetadata createProducentmetadata()
     {
-        return ProducentMetadata.builder()
-                .avsandare( AVSANDARE )
-                .kortnr( KORTNR )
-                .breadcrumbId( UUID.fromString( BREADCRUMB_ID ) )
-                .producent( PRODUCENT )
-                .publicerare( PUBLICERARE )
-                .korrelationsId( KORRELATIONS_ID )
-                .build();
+        return new ProducentMetadata( AVSANDARE, KORTNR, UUID.fromString( BREADCRUMB_ID ), PRODUCENT, PUBLICERARE,
+                KORRELATIONS_ID );
     }
 
     public static KonsumentMetadata createKonsumentMetadata()
     {
-        return KonsumentMetadata.builder()
-                .avsandare( AVSANDARE )
-                .kortnr( KORTNR )
-                .breadcrumbId( UUID.fromString( BREADCRUMB_ID ) )
-                .konsument( KONSUMENT )
-                .build();
+        return new KonsumentMetadata( AVSANDARE, KORTNR, UUID.fromString( BREADCRUMB_ID ), KONSUMENT );
     }
 
     public static Yrkande createYrkande()

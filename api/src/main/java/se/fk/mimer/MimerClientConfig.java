@@ -1,7 +1,5 @@
 package se.fk.mimer;
 
-import io.smallrye.config.ConfigMapping;
-import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
@@ -26,7 +24,7 @@ public class MimerClientConfig
      *
      * @param baseUri Bas-URI mot Mimer
      */
-    public MimerClientConfig( URI baseUri)
+    public MimerClientConfig( URI baseUri )
     {
         this.baseUri = baseUri;
         this.connectTimeout = Duration.of( 5, ChronoUnit.SECONDS );

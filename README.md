@@ -57,23 +57,35 @@ Läs mer om **Codec** och **modeller** i dess [README.md](https://scm.sfa.se/pro
 
 Biblioteket distribueras via Försäkringskassans [Nexus-repository](https://java.repo.sfa.se/#browse/browse:java-all:se%2Ffk%2Fmimer%2Fmimer-klient).
 
+### Kompabilitetsmatris
+
+Följande matris visar vilka versioner av klienten som är kompatibel med vilka versioner av modellerna:
+
+| Klient / modeller | 0.3.2 | 0.3.3 |
+|-------------------|-------|-------|
+| 0.1.3             | OK    | OK    |
+| 0.1.5             | -     | -     |
+| 0.1.6             | -     | -     |
+
+
 ## Installation
 
 GroupId: se.fk.mimer.klient  
 ArtifactId: lib  
-Version: 0.3.2  
+Version: 0.3.3  
 
 För att använda klientbiblioteket behöver den importeras som en dependency i `build.gradle`.
-Version 0.3.2 är dock fortfarande under mycket utveckling även om det inte ska vara fallet för slutversionen så behöver även modellerna importeras för tillfället.
 
 Exempel för Gradle: 
 
 ```java
 dependencies {
-    implementation 'se.fk.mimer.klient:lib:0.3.2'
-    implementation 'se.fk.mimer.models:models-v1:0.1.3'
+    implementation 'se.fk.mimer.klient:lib:0.3.3'
 }
 ```
+
+Klienten kommer automatiskt att dra in modellerna som ska användas.
+
 ## Snabbstart
 
 Exempel på hur du snabbt kommer igång och gör ett första anrop.
@@ -82,12 +94,14 @@ Exempel på hur du snabbt kommer igång och gör ett första anrop.
 2. Anropa API:et
 3. Hantera resultatet
 
-Att notera; Mimer verifierar att anropen kommer från en godkänd producent så en platshållare används i exemplet nedan. "DEV" behöver ersättas med en godkänd förmåns delsystemsförkortning för faktiskt användning.
+Att notera:
+
+- Mimer verifierar att anropen kommer från en godkänd producent så en platshållare används i exemplet nedan. "DEV" behöver ersättas med en godkänd förmåns delsystemsförkortning för faktiskt användning.
+- Fälten: `Konsument` och `Producent` refererar till samma förmånsförkortning. Om data har producerats för `DEV` så kan det enbart konsumeras av `DEV`. 
 
 Exempel: 
 
 ```java
-import jakarta.enterprise.context.ApplicationScoped;
 import se.fk.mimer.MimerClient;
 import se.fk.mimer.MimerClientConfig;
 import se.fk.mimer.MimerClientFactory;
@@ -106,48 +120,48 @@ public class MimerClientExample {
   public MimerClientExample()
   {}
 
-  public void mimerClientExampleMethod() throws URISyntaxException
-  {
-    URI baseUri = new URI( "http://mimer-utv.apps.fkdatadev.sfa.se/" );
-    MimerClientConfig cfg = new MimerClientConfig( baseUri );
+  public void mimerClientExampleMethod() throws URISyntaxException {
+    URI baseUri = new URI("http://mimer-utv.apps.fkdatadev.sfa.se");
+    MimerClientConfig cfg = new MimerClientConfig(baseUri);
 
-    MimerClient client = MimerClientFactory.create( cfg );
+    MimerClient client = MimerClientFactory.create(cfg);
+
+    String korrelationsId = UUID.randomUUID().toString();       // Valfritt: skapa ett korrelationsId och binda sändningen till.
 
     //Spara yrkande, få tillbaka ett leveransId i konsollen.
-    ProducentMetadata metadata = new ProducentMetadata();
-    metadata.setAvsandare("DEV");
-    metadata.setBreadcrumbId(UUID.randomUUID());
-    metadata.setKortnr("123123");
-    metadata.setProducent("DEV");
-    metadata.setPublicerare("DEMOSERVICE");
-
-    // Valfritt: skapa ett korrelationsId och binda sändningen till.
-    String korrelationsId = UUID.randomUUID().toString();
-    metadata.setKorrelationsId(korrelationsId);
+    ProducentMetadata metadata = new ProducentMetadata(
+            "DEV",                    //Användare
+            "1234",                             //Kortnr
+            UUID.randomUUID(),                  //BreadcrumbId
+            "DEV",                              //Producent
+            "DEMOSERVICE",                      //Publicerare
+            korrelationsId                      //KorrelationsId - Valfritt
+    );
 
     //Kan även vara en subtyp av 'Yrkande'.
     Yrkande yrkande = new Yrkande();
     yrkande.setId(UUID.randomUUID());
     yrkande.setRevision(1);
 
-    UUID id = client.sparaYrkande( yrkande, metadata );
+    UUID id = client.sparaYrkande(yrkande, metadata);
     System.out.println(id);
 
     // Nu, hämta vårt Yrkande med leveransId.
-    KonsumentMetadata konsumentMetadata = new KonsumentMetadata();
-    konsumentMetadata.setAvsandare("DEV");
-    konsumentMetadata.setKortnr("123123");
-    konsumentMetadata.setBreadcrumbId(UUID.randomUUID());
-    konsumentMetadata.setKonsument("DEV");
+    KonsumentMetadata konsumentMetadata = new KonsumentMetadata(
+            "DEV",           //Användare
+            "1234",                   //Kortnr
+            UUID.randomUUID(),        //BreadcrumbId
+            "DEV"                     //Konsument
+    );
 
     String rawData = client.hamtaLeveransByUuid(id, konsumentMetadata);
-    
+
     // rawData kommer som en JSON i strängformat i konsollen.
     System.out.println(rawData);
 
     // Till sist, hämta med korrelationsId
     List<String> rawDataList = client.hamtaLeveransByKorrelationsId(korrelationsId, konsumentMetadata);
-    
+
     //Listan kommer som en JSON lista av strängar, varje sträng är ett objekt i JSON format.
     System.out.println(rawDataList);
   }
@@ -162,6 +176,8 @@ Resurserna i klienten:
 - Exponerar tydliga namngivna och domänspecifika metoder
 - Använder typdate request- och response-objekt
 - Kapslar HTTP-metod, path och payload.
+
+Läs mer om _Mimer grundläggande användning_ på [confluence](https://confluence.sfa.se/spaces/RD/pages/2539683879/Mimer+-+Grundl%C3%A4ggande+anv%C3%A4ndning).
 
 ## Konfiguration
 
@@ -264,4 +280,4 @@ Målet med SPI-lösningen är att:
 
 ---
 
-- Senast uppdaterad: 2026-03-18
+- Senast uppdaterad: 2026-04-10

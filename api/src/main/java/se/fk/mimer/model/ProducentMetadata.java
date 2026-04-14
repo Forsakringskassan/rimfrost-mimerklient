@@ -1,13 +1,6 @@
 package se.fk.mimer.model;
 
-import io.smallrye.common.constraint.Nullable;
-import jakarta.validation.constraints.NotBlank;
-import lombok.Builder;
-import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 
 import java.util.UUID;
 
@@ -30,31 +23,22 @@ import java.util.UUID;
  * </ul>
  *
  */
-@NoArgsConstructor( force = true )
-@Accessors( chain = true )
-@EqualsAndHashCode( callSuper = true )
+
 @Getter
-@Setter
 public class ProducentMetadata extends Metadata
 {
-    @Builder
     public ProducentMetadata(
             String avsandare, String kortnr, UUID breadcrumbId,
-            String producent, String publicerare, @Nullable String korrelationsId
+            String producent, String publicerare, String korrelationsId
     )
     {
         super( avsandare, kortnr, breadcrumbId );
-        this.producent = producent;
-        this.publicerare = publicerare;
+        this.producent = requireNonBlank( producent, "producent" );
+        this.publicerare = requireNonBlank( publicerare, "publicerare" );
         this.korrelationsId = korrelationsId;
     }
 
-    @NotBlank
-    private String producent;
-
-    @NotBlank
-    private String publicerare;
-
-    @Nullable
-    private String korrelationsId;  //optional
+    private final String producent;
+    private final String publicerare;
+    private final String korrelationsId;  //optional
 }

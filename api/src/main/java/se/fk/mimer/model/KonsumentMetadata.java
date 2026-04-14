@@ -1,12 +1,6 @@
 package se.fk.mimer.model;
 
-import jakarta.validation.constraints.NotBlank;
-import lombok.Builder;
-import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 
 import java.util.UUID;
 
@@ -22,23 +16,17 @@ import java.util.UUID;
  * </ul>
  *
  */
-@NoArgsConstructor( force = true )
-@Accessors( chain = true )
-@EqualsAndHashCode( callSuper = true )
 @Getter
-@Setter
 public class KonsumentMetadata extends Metadata
 {
-    @Builder
     public KonsumentMetadata(
             String avsandare, String kortnr, UUID breadcrumbId,
             String konsument
     )
     {
         super( avsandare, kortnr, breadcrumbId );
-        this.konsument = konsument;
+        this.konsument = requireNonBlank( konsument, "konsument" );
     }
 
-    @NotBlank
-    private String konsument;
+    private final String konsument;
 }

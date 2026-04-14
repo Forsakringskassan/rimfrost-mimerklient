@@ -3,16 +3,11 @@ plugins {
 }
 
 dependencies {
-    compileOnly libs.quarkus.smallrye.openapi
-    compileOnly libs.quarkus.rest.client
-    compileOnly libs.jakartaee.api
-    compileOnly libs.swagger.annotation
-    compileOnly libs.jackson.annotations
     compileOnly libs.lombok
     annotationProcessor(libs.lombok)
 
     // rdl-utils
-    compileOnly libs.mimer.datamodels
+    api libs.mimer.datamodels
 
     testImplementation platform( 'org.junit:junit-bom:5.10.0' )
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -33,6 +28,9 @@ test {
         enabled true
     }
     useJUnitPlatform()
+    testLogging {
+        events "passed", "skipped", "failed"
+    }
 }
 
 publishing {
