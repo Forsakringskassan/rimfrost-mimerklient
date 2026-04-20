@@ -15,9 +15,8 @@ import se.fk.mimer.exceptions.MimerKlientException;
 import se.fk.mimer.model.KonsumentMetadata;
 import se.fk.mimer.model.ProducentMetadata;
 import se.fk.rdl.mimerklient.fixtures.Fixtures;
-import se.fk.rdl.mimerklient.rest.SlussenHttpClient;
+import se.fk.rdl.mimerklient.rest.client.SlussenHttpClient;
 import se.fk.rdl.mimerklient.utils.DataTransformer;
-import se.fk.rdl.mimerklient.utils.TestUtils;
 
 import java.util.List;
 import java.util.UUID;
@@ -42,24 +41,11 @@ class MimerFacadeTest
     @Mock
     private static DataTransformer dataTransformer;
 
-    private static final TestUtils utils = new TestUtils();
-
     private static final ProducentMetadata producentMetadata = Fixtures.createProducentmetadata();
     private static final KonsumentMetadata konsumentMetadata = Fixtures.createKonsumentMetadata();
     private static final Yrkande yrkande = Fixtures.createYrkande();
     private static final Handlaggning handlaggning = Fixtures.createHandlaggning();
     private static final Dataleverans DATALEVERANS = Fixtures.createDataleverans();
-
-    private static final String FETCH_BODY = """
-            {
-                 "data": {
-                     "test": "ThisIsData"
-                 },
-                 "rawData": {
-                    "test": "ThisIsRawData"
-                 }
-            }
-            """;
 
     @BeforeEach
     void setUp()
@@ -69,41 +55,36 @@ class MimerFacadeTest
         when( dataTransformer.toDataLeverans( any(), any(), any() ) )
                 .thenReturn( DATALEVERANS );
 
-        when( dataTransformer.toDataleveransRespons( any() ) )
-                .thenReturn(
-                        Fixtures.createDataleveransRespons()
-                );
-
         when( dataTransformer.toHandlaggning( any( Handlaggning.class ) ) )
                 .thenReturn( handlaggning );
 
         when( dataTransformer.toYrkande( any( Yrkande.class ) ) )
                 .thenReturn( yrkande );
 
-        when( dataTransformer.toRawDataUtf8String( any( byte[].class ) ) )
-                .thenReturn( FETCH_BODY );
+        when( dataTransformer.extractRawDataJson( any( byte[].class ) ) )
+                .thenReturn( Fixtures.DUMMY_BODY );
 
-        when( dataTransformer.toByteArrayFromStringList( any( List.class ) ) )
-                .thenReturn( List.of( FETCH_BODY, FETCH_BODY, FETCH_BODY ) );
+        when( dataTransformer.convertToListWithRawDataJson( any( List.class ) ) )
+                .thenReturn( Fixtures.LIST_WITH_DUMMY_BODY );
 
         when( slussenHttpClient.processYrkandeDataleverans( anyString(), anyString(), anyString(), any() ) )
                 .thenReturn(
-                        utils.toJson( Fixtures.createDataleveransRespons() )
+                        Fixtures.createDataleveransRespons()
                 );
 
         when( slussenHttpClient.processHandlaggningDataleverans( anyString(), anyString(), anyString(), any() ) )
                 .thenReturn(
-                        utils.toJson( Fixtures.createDataleveransRespons() )
+                        Fixtures.createDataleveransRespons()
                 );
 
         when( slussenHttpClient.getDataleveransByKorrelationId( any(), any(), any(), any(), any() ) )
                 .thenReturn(
-                        FETCH_BODY
+                        Fixtures.LIST_WITH_DUMMY_BODY_AS_BYTES
 
                 );
         when( slussenHttpClient.getDataDeliveryFromS3( any(), any(), any(), any(), any() ) )
                 .thenReturn(
-                        FETCH_BODY
+                        Fixtures.DUMMY_BODY_AS_BYTES
                 );
     }
 
@@ -219,9 +200,9 @@ class MimerFacadeTest
         List<String> result = facade.hamtaLeveransByKorrelationsId( KORRELATIONS_ID, konsumentMetadata );
         verify( slussenHttpClient ).getDataleveransByKorrelationId( any(), any(), any(), any(), any() );
         assertEquals( 3, result.size() );
-        assertEquals( FETCH_BODY, result.get( 0 ) );
-        assertEquals( FETCH_BODY, result.get( 1 ) );
-        assertEquals( FETCH_BODY, result.get( 2 ) );
+        assertEquals( Fixtures.DUMMY_BODY, result.get( 0 ) );
+        assertEquals( Fixtures.DUMMY_BODY, result.get( 1 ) );
+        assertEquals( Fixtures.DUMMY_BODY, result.get( 2 ) );
     }
 
     @Test
@@ -253,7 +234,7 @@ class MimerFacadeTest
 
         String result = facade.hamtaLeveransByUuid( DUMMY_UUID, konsumentMetadata );
         verify( slussenHttpClient ).getDataDeliveryFromS3( any(), any(), any(), any(), any() );
-        assertEquals( FETCH_BODY, result );
+        assertEquals( Fixtures.DUMMY_BODY, result );
     }
 
     @Test

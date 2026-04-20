@@ -7,8 +7,11 @@ import se.fk.mimer.datamodel.v1.yrkande.Yrkande;
 import se.fk.mimer.model.KonsumentMetadata;
 import se.fk.mimer.model.ProducentMetadata;
 import se.fk.rdl.mimerklient.rest.dto.DataleveransRespons;
+import se.fk.rdl.mimerklient.rest.dto.HttpProblem;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 public class Fixtures
@@ -27,6 +30,31 @@ public class Fixtures
     public static final String AVSANDARE = "Testavsandare";
     public static final String KORTNR = "1234";
 
+    public static final String DUMMY_BODY = """
+            {
+                 "data": {
+                     "test": "ThisIsData"
+                 },
+                 "rawData": {
+                    "test": "ThisIsRawData"
+                 }
+            }
+            """;
+
+    public static final List<String> LIST_WITH_DUMMY_BODY = List.of( DUMMY_BODY, DUMMY_BODY, DUMMY_BODY );
+
+    public static final byte[] DUMMY_BODY_AS_BYTES = DUMMY_BODY.getBytes( StandardCharsets.UTF_8 );
+    public static final List<byte[]> LIST_WITH_DUMMY_BODY_AS_BYTES = List.of( DUMMY_BODY_AS_BYTES, DUMMY_BODY_AS_BYTES, DUMMY_BODY_AS_BYTES );
+
+    public static HttpProblem createHttpProblem(){
+        return HttpProblem.builder()
+                .title( "title" )
+                .detail( "detail" )
+                .message( "message" )
+                .status( "status" )
+                .statusCode( 500L )
+                .build();
+    }
 
     public static Dataleverans createDataleverans()
     {

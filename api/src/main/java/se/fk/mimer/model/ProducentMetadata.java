@@ -38,6 +38,17 @@ public class ProducentMetadata extends Metadata
         this.korrelationsId = korrelationsId;
     }
 
+    public ProducentMetadata(
+            String avsandare, String kortnr, UUID breadcrumbId,
+            String producent, String publicerare
+    )
+    {
+        super( avsandare, kortnr, breadcrumbId );
+        this.producent = requireNonBlank( producent, "producent" );
+        this.publicerare = requireNonBlank( publicerare, "publicerare" );
+        this.korrelationsId = null;
+    }
+
     private final String producent;
     private final String publicerare;
     private final String korrelationsId;  //optional

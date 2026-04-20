@@ -1,6 +1,9 @@
-package se.fk.rdl.mimerklient.rest;
+package se.fk.rdl.mimerklient.rest.client;
 
 import se.fk.mimer.codec.v1.dto.Dataleverans;
+import se.fk.rdl.mimerklient.rest.dto.DataleveransRespons;
+
+import java.util.List;
 
 /**
  * Klient interface för kommunikation med Slussens API.
@@ -24,28 +27,36 @@ public interface SlussenClient
 
     /**
      * Skickar ett Yrkande till Slussen för processering
+     *
+     * @return DataleveransRespons
      * */
-    String processYrkandeDataleverans( String avsandare, String breadcrumbId, String kortNummer,
-                                       Dataleverans dataLeverans
+    DataleveransRespons processYrkandeDataleverans( String avsandare, String breadcrumbId, String kortNummer,
+                                                    Dataleverans dataLeverans
     );
 
     /**
      * Skickar en Handlaggning till Slussen för processering
+     *
+     * @return DataleveransRespons
      * */
-    String processHandlaggningDataleverans( String avsandare, String breadcrumbId, String kortNummer,
+    DataleveransRespons processHandlaggningDataleverans( String avsandare, String breadcrumbId, String kortNummer,
                                             Dataleverans dataLeverans
     );
 
     /**
      *  Hämtar leveranser givet ett korrelations id
+     *
+     *  @return List av byte[] där byte[] är exakta datat som är lagrat i S3. Representerar payload objektet som innehåller "data" och "rawData"
      * */
-    String getDataleveransByKorrelationId( String avsandare, String kortNummer, String breadcrumbId,
-                                           String konsument,
-                                           String korrelationsId );
+    List<byte[]> getDataleveransByKorrelationId( String avsandare, String kortNummer, String breadcrumbId,
+                                                 String konsument,
+                                                 String korrelationsId );
 
     /**
      * Hämtar leveranser givet ett leverans id
+     *
+     * @return byte[] där byte[] är exakta datat som är lagrat i S3. Representerar payload objektet som innehåller "data" och "rawData"
      * */
-    String getDataDeliveryFromS3( String avsandare, String kortNummer, String breadcrumbId,
+    byte[] getDataDeliveryFromS3( String avsandare, String kortNummer, String breadcrumbId,
                                   String konsument, String uuid );
 }

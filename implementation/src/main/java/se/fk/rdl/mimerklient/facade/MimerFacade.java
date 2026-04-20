@@ -6,10 +6,10 @@ import se.fk.mimer.datamodel.v1.handlaggning.Handlaggning;
 import se.fk.mimer.datamodel.v1.yrkande.Yrkande;
 import se.fk.mimer.model.KonsumentMetadata;
 import se.fk.mimer.model.ProducentMetadata;
-import se.fk.rdl.mimerklient.rest.SlussenClient;
+import se.fk.rdl.mimerklient.rest.client.SlussenClient;
+import se.fk.rdl.mimerklient.rest.dto.DataleveransRespons;
 import se.fk.rdl.mimerklient.utils.DataTransformer;
 
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 
@@ -30,13 +30,13 @@ public class MimerFacade implements se.fk.mimer.MimerClient
         Yrkande yrkande = dataTransformer.toYrkande( extendedYrkande );
         Dataleverans dataleverans = dataTransformer.toDataLeverans( yrkande, extendedYrkande, metadata );
 
-        String response = slussenClient.processYrkandeDataleverans(
+        DataleveransRespons response = slussenClient.processYrkandeDataleverans(
                 metadata.getAvsandare(),
                 metadata.getBreadcrumbId().toString(),
                 metadata.getKortnr(),
                 dataleverans
         );
-        return dataTransformer.toDataleveransRespons( response ).getLeveransId();
+        return response.getLeveransId();
     }
 
     @Override
@@ -45,39 +45,38 @@ public class MimerFacade implements se.fk.mimer.MimerClient
         Handlaggning handlaggning = dataTransformer.toHandlaggning( extendedHandlaggning );
         Dataleverans dataleverans = dataTransformer.toDataLeverans( handlaggning, extendedHandlaggning, metadata );
 
-        String response = slussenClient.processHandlaggningDataleverans(
+        DataleveransRespons response = slussenClient.processHandlaggningDataleverans(
                 metadata.getAvsandare(),
                 metadata.getBreadcrumbId().toString(),
                 metadata.getKortnr(),
                 dataleverans
         );
-        return dataTransformer.toDataleveransRespons( response ).getLeveransId();
+        return response.getLeveransId();
     }
 
     @Override
     public List<String> hamtaLeveransByKorrelationsId( String korrelationsId, KonsumentMetadata metadata )
     {
-        String response = slussenClient.getDataleveransByKorrelationId(
+        List<byte[]> response = slussenClient.getDataleveransByKorrelationId(
                 metadata.getAvsandare(),
                 metadata.getKortnr(),
                 metadata.getBreadcrumbId().toString(),
                 metadata.getKonsument(),
                 korrelationsId
         );
-        List<String> list = dataTransformer.toStringList( response );
-        return dataTransformer.toByteArrayFromStringList( list );
+        return dataTransformer.convertToListWithRawDataJson( response );
     }
 
     @Override
     public String hamtaLeveransByUuid( UUID uuid, KonsumentMetadata metadata )
     {
-        String response = slussenClient.getDataDeliveryFromS3(
+        byte[] response = slussenClient.getDataDeliveryFromS3(
                 metadata.getAvsandare(),
                 metadata.getKortnr(),
                 metadata.getBreadcrumbId().toString(),
                 metadata.getKonsument(),
                 uuid.toString()
         );
-        return dataTransformer.toRawDataUtf8String( response.getBytes( StandardCharsets.UTF_8 ) );
+        return dataTransformer.extractRawDataJson( response );
     }
 }

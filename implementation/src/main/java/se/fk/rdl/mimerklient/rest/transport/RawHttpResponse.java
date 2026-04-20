@@ -1,0 +1,12 @@
+package se.fk.rdl.mimerklient.rest.transport;
+
+public record RawHttpResponse(
+        int statusCode,
+        String body
+)
+{
+    public boolean isSuccessful()
+    {
+        return statusCode >= 200 && statusCode < 300;
+    }
+}

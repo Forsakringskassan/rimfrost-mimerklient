@@ -1,7 +1,5 @@
 package se.fk.rdl.mimerklient.utils;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import se.fk.mimer.codec.v1.api.CodecComponents;
@@ -13,17 +11,13 @@ import se.fk.mimer.datamodel.v1.yrkande.Yrkande;
 import se.fk.mimer.exceptions.MimerKlientException;
 import se.fk.mimer.model.ProducentMetadata;
 import se.fk.rdl.mimerklient.factory.ObjectMapperFactory;
-import se.fk.rdl.mimerklient.rest.dto.DataleveransRespons;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.List;
 import java.util.UUID;
 
-import static se.fk.rdl.mimerklient.utils.ErrorMessages.DATALEVERANS_RESPONSE_INVALID_ERROR;
-import static se.fk.rdl.mimerklient.utils.ErrorMessages.DATALEVERANS_RESPONSE_PARSE_ERROR;
 import static se.fk.rdl.mimerklient.utils.ErrorMessages.ENCODE_DELIVERY_ERROR;
 
 public class DataTransformer
@@ -98,52 +92,19 @@ public class DataTransformer
         }
     }
 
-    public DataleveransRespons toDataleveransRespons( String data )
-    {
-        try
-        {
-            DataleveransRespons dataleveransRespons = mapper.readValue( data, DataleveransRespons.class );
-            if( !dataleveransRespons.isValid() )
-            {
-                throw new MimerKlientException( DATALEVERANS_RESPONSE_INVALID_ERROR );
-            }
-            return dataleveransRespons;
-        }
-        catch( JsonProcessingException e )
-        {
-            throw new MimerKlientException( DATALEVERANS_RESPONSE_PARSE_ERROR, e );
-        }
-    }
 
-    public List<String> toStringList( String data )
-    {
-        try
-        {
-            return mapper.readValue(
-                    data,
-                    new TypeReference<List<String>>()
-                    {
-                    }
-            );
-        }
-        catch( JsonProcessingException e )
-        {
-            throw new MimerKlientException( DATALEVERANS_RESPONSE_PARSE_ERROR, e );
-        }
-    }
-
-    public String toRawDataUtf8String( byte[] bytes )
+    public String extractRawDataJson( byte[] bytes )
     {
         try
         {
             String parsedData = new String( bytes, StandardCharsets.UTF_8 );
             JsonNode parsedNode = mapper.readTree( parsedData );
-            JsonNode rawData = parsedNode.path( "rawData" );
-            if( rawData == null || rawData.isEmpty() )
+            JsonNode rawDataJson = parsedNode.path( "rawData" );
+            if( rawDataJson == null || rawDataJson.isEmpty() )
             {
                 return parsedNode.path( "radata" ).toString();
             }
-            return rawData.toString();
+            return rawDataJson.toString();
         }
         catch( Exception e )
         {
@@ -151,17 +112,15 @@ public class DataTransformer
         }
     }
 
-    public List<String> toByteArrayFromStringList( List<String> elements )
+    public List<String> convertToListWithRawDataJson( List<byte[]> elements )
     {
         List<String> stringList = new ArrayList<>();
         try
         {
-            for( String element : elements )
+            for( byte[] element : elements )
             {
-                byte[] decodedBytes = Base64.getUrlDecoder().decode( element );
-                String jsonString = toRawDataUtf8String( decodedBytes );
-                JsonNode node = mapper.readTree( jsonString );
-                stringList.add( node.toString() );
+                String rawDataJson = extractRawDataJson( element );
+                stringList.add( rawDataJson );
             }
         }
         catch( Exception e )

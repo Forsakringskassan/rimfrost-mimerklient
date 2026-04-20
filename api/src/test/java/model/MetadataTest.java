@@ -8,6 +8,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -23,7 +24,7 @@ class MetadataTest
     private static final String EXPECTED_KONSUMENT = "KONSUMENT";
 
     @Test
-    void valid_producentmetadata()
+    void valid_producentmetadata_withKorrelationsId()
     {
         ProducentMetadata meta = assertDoesNotThrow(
                 () -> new ProducentMetadata(
@@ -41,6 +42,26 @@ class MetadataTest
         assertEquals( EXPECTED_PRODUCENT, meta.getProducent() );
         assertEquals( EXPECTED_PUBLICERARE, meta.getPublicerare() );
         assertEquals( EXPECTED_KORRELATIONSID, meta.getKorrelationsId() );
+    }
+
+    @Test
+    void valid_producentmetadata_noKorrelationsId()
+    {
+        ProducentMetadata meta = assertDoesNotThrow(
+                () -> new ProducentMetadata(
+                        EXPECTED_AVSANDARE,
+                        EXPECTED_KORTNR,
+                        EXPECTED_BREADCRUMBID,
+                        EXPECTED_PRODUCENT,
+                        EXPECTED_PUBLICERARE
+                )
+        );
+        assertEquals( EXPECTED_AVSANDARE, meta.getAvsandare() );
+        assertEquals( EXPECTED_KORTNR, meta.getKortnr() );
+        assertEquals( EXPECTED_BREADCRUMBID, meta.getBreadcrumbId() );
+        assertEquals( EXPECTED_PRODUCENT, meta.getProducent() );
+        assertEquals( EXPECTED_PUBLICERARE, meta.getPublicerare() );
+        assertNull( meta.getKorrelationsId() );
     }
 
     @Test

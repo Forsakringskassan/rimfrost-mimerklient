@@ -32,6 +32,9 @@ Klienten behöver:
 - Hämta processtillstånd från **Mimer** genom:
   - KorrelationsId
   - UUID (leveransId)
+- Klienten behöver kunna tolka och hantera datat som tas emot:
+  - byte[] representation av datat exakt hur det är lagrat och ser ut i S3.
+  - Lista med byte[] som representarar datat exakt hur det är lagrat och ser ut i S3. 
 
 ### Modeller och Codec
 
@@ -61,18 +64,18 @@ Biblioteket distribueras via Försäkringskassans [Nexus-repository](https://jav
 
 Följande matris visar vilka versioner av klienten som är kompatibel med vilka versioner av modellerna:
 
-| Klient / modeller | 0.3.2 | 0.3.3 |
-|-------------------|-------|-------|
-| 0.1.3             | OK    | OK    |
-| 0.1.5             | -     | -     |
-| 0.1.6             | -     | -     |
+| Klient / modeller | 0.3.2 | 0.3.3 | 0.3.4 |
+|-------------------|-------|-------|-------|
+| 0.1.3             | OK    | OK    | OK    |
+| 0.1.5             | -     | -     | -     |
+| 0.1.6             | -     | -     | -     |
 
 
 ## Installation
 
 GroupId: se.fk.mimer.klient  
 ArtifactId: lib  
-Version: 0.3.3  
+Version: 0.3.4  
 
 För att använda klientbiblioteket behöver den importeras som en dependency i `build.gradle`.
 
@@ -80,7 +83,7 @@ Exempel för Gradle:
 
 ```java
 dependencies {
-    implementation 'se.fk.mimer.klient:lib:0.3.3'
+    implementation 'se.fk.mimer.klient:lib:0.3.4'
 }
 ```
 
