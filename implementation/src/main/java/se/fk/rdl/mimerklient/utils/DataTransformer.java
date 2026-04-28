@@ -35,34 +35,33 @@ public class DataTransformer
     {
         return new Handlaggning(
                 extendedHandlaggning.getId(),
-                extendedHandlaggning.getRevision(),
-                extendedHandlaggning.getAvslutad().orElse( null ),
-                extendedHandlaggning.getSkapad().orElse( null ),
-                extendedHandlaggning.getYrkandeIds(),
-                extendedHandlaggning.getYrkanden(),
-                extendedHandlaggning.getArendeId().orElse( null )
-
+                extendedHandlaggning.getVersion(),
+                extendedHandlaggning.getAvserHandlaggningsspecifikation(),
+                extendedHandlaggning.getAvserBesvarAvAnvandare().orElse(null),
+                extendedHandlaggning.getHandlaggningsIdTyp(),
+                extendedHandlaggning.getHandlaggningsIdVarde().orElse(null),
+                extendedHandlaggning.getSkapad().orElse(null),
+                extendedHandlaggning.getAvslutad().orElse(null)
         );
     }
 
     public <Y extends Yrkande> Yrkande toYrkande( Y extendedYrkande )
     {
-        return new Yrkande(
-                extendedYrkande.getId(),
-                extendedYrkande.getRevision(),
-                extendedYrkande.getYrkandeStatus().orElse( null ),
-                extendedYrkande.getAvsikt().orElse( null ),
-                extendedYrkande.getAndringsorsak().orElse( null ),
-                extendedYrkande.getyrkandeDatum().orElse( null ),
-                extendedYrkande.getPeriod().orElse( null ),
-                extendedYrkande.getBeslut().orElse( null ),
-                extendedYrkande.getDelgivning().orElse( null ),
-                extendedYrkande.getAvserErbjudande().orElse( null ),
-                extendedYrkande.getProdukt().orElse( null ),
-                extendedYrkande.getPersoner().orElse( new ArrayList<>() ),
-                extendedYrkande.getProduceradeResultat().orElse( new ArrayList<>() ),
-                extendedYrkande.getRoller()
-        );
+        return Yrkande.builder()
+                .id(extendedYrkande.getId())
+                .version(extendedYrkande.getVersion())
+                .avserBeslut(extendedYrkande.getAvserBeslut())
+                .avserSakfragaStallningstaganden(extendedYrkande.getAvserSakfragaStallningstaganden())
+                .rollerIYrkandet(extendedYrkande.getRollerIYrkandet().orElse(null))
+                .hanterasIHandlaggningar(extendedYrkande.getHanterasIHandlaggningar().orElse(null))
+                .avserBesvarAvBeslut(extendedYrkande.getAvserBesvarAvBeslut().orElse(null))
+                .yrkandeStatus(extendedYrkande.getYrkandeStatus().orElse(null))
+                .avsikt(extendedYrkande.getAvsikt().orElse(null))
+                .yrkandeDatum(extendedYrkande.getyrkandeDatum().orElse(null))
+                .avserErbjudande(extendedYrkande.getAvserErbjudande().orElse(null))
+                .yrkandeFrom(extendedYrkande.getYrkandeFrom().orElse(null))
+                .yrkandeTom(extendedYrkande.getYrkandeTom().orElse(null))
+                .build();
     }
 
     public Dataleverans toDataLeverans( Object data, Object rawData, ProducentMetadata metadata )

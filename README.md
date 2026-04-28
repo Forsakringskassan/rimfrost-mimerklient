@@ -64,18 +64,18 @@ Biblioteket distribueras via Försäkringskassans [Nexus-repository](https://jav
 
 Följande matris visar vilka versioner av klienten som är kompatibel med vilka versioner av modellerna:
 
-| Klient / modeller | 0.3.2 | 0.3.3 | 0.3.4 |
-|-------------------|-------|-------|-------|
-| 0.1.3             | OK    | OK    | OK    |
-| 0.1.5             | -     | -     | -     |
-| 0.1.6             | -     | -     | -     |
+| Klient / modeller | 0.3.2 | 0.3.3 | 0.3.4 | 0.4.0 |
+|-------------------|-------|-------|-------|-------|
+| 0.1.3             | OK    | OK    | OK    | -     |
+| 0.2.1             | -     | -     | -     | OK    |
+
 
 
 ## Installation
 
 GroupId: se.fk.mimer.klient  
 ArtifactId: lib  
-Version: 0.3.4  
+Version: 0.4.0 
 
 För att använda klientbiblioteket behöver den importeras som en dependency i `build.gradle`.
 
@@ -83,7 +83,7 @@ Exempel för Gradle:
 
 ```java
 dependencies {
-    implementation 'se.fk.mimer.klient:lib:0.3.4'
+    implementation 'se.fk.mimer.klient:lib:0.4.0'
 }
 ```
 

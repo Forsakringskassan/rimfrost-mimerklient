@@ -1,17 +1,15 @@
 package se.fk.rdl.mimerklient.testmodels;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
+import lombok.*;
+import lombok.experimental.SuperBuilder;
+import lombok.extern.jackson.Jacksonized;
 import se.fk.mimer.datamodel.v1.yrkande.Yrkande;
 
-@AllArgsConstructor
-@NoArgsConstructor( force = true )
-@Accessors( chain = true )
+
+@Jacksonized
 @Getter
 @Setter
+@SuperBuilder
 public class ExtendedYrkande extends Yrkande
 {
     private String extendedStringField;

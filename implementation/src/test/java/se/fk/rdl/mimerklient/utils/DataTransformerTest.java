@@ -11,14 +11,8 @@ import org.mockito.quality.Strictness;
 import se.fk.mimer.codec.v1.api.Codec;
 import se.fk.mimer.codec.v1.api.CodecComponents;
 import se.fk.mimer.codec.v1.dto.Dataleverans;
-import se.fk.mimer.codec.v1.jsonld.PayloadInspector;
+import se.fk.mimer.codec.v1.jsonld.extract.PayloadInspector;
 import se.fk.mimer.datamodel.v1.handlaggning.Handlaggning;
-import se.fk.mimer.datamodel.v1.person.EnskildNaringsidkare;
-import se.fk.mimer.datamodel.v1.person.FysiskPerson;
-import se.fk.mimer.datamodel.v1.produkt.RollIProdukt;
-import se.fk.mimer.datamodel.v1.referensdata.produkt.Produktroller;
-import se.fk.mimer.datamodel.v1.referensdata.yrkande.YrkandeStatus;
-import se.fk.mimer.datamodel.v1.yrkande.RollIYrkande;
 import se.fk.mimer.datamodel.v1.yrkande.Yrkande;
 import se.fk.mimer.exceptions.MimerKlientException;
 import se.fk.mimer.model.ProducentMetadata;
@@ -29,8 +23,8 @@ import se.fk.rdl.mimerklient.testmodels.ExtendedHandlaggning;
 import se.fk.rdl.mimerklient.testmodels.ExtendedYrkande;
 
 import java.util.Base64;
+import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -73,30 +67,21 @@ class DataTransformerTest
     void toYrkande_successful()
     {
         UUID id = UUID.randomUUID();
-        YrkandeStatus status = YrkandeStatus.YRKAT;
+        int version = 3;
 
-        ExtendedYrkande extendedYrkande = new ExtendedYrkande( "test", 123, false );
-        extendedYrkande.setId( id );
-        extendedYrkande.setYrkandeStatus( status );
-        extendedYrkande.setPersoner( List.of(
-                        new FysiskPerson(
-                                UUID.randomUUID(),
-                                UUID.randomUUID().toString(),
-                                1,
-                                "12312412312",
-                                new RollIProdukt( UUID.randomUUID(), 1, "kundid", UUID.randomUUID(),
-                                        Produktroller.PRODUKTAGARE ),
-                                new EnskildNaringsidkare(),
-                                Map.of( UUID.randomUUID(), new RollIYrkande() )
-                        )
-                )
-        );
+        ExtendedYrkande extendedYrkande = ExtendedYrkande.builder()
+                .id(id)
+                .version(version)
+                .extendedBoolField(true)
+                .extendedIntField(5)
+                .extendedStringField("test")
+                .build();
 
         Yrkande result = dataTransformer.toYrkande( extendedYrkande );
 
         assertNotNull( result );
         assertEquals( id, result.getId() );
-        assertEquals( status, result.getYrkandeStatus().orElseThrow() );
+        assertEquals( version, result.getVersion() );
 
         assertEquals( Yrkande.class, result.getClass() );
         assertNotEquals( ExtendedYrkande.class, result.getClass() );
@@ -109,16 +94,21 @@ class DataTransformerTest
     void toHandlaggning_successful()
     {
         UUID id = UUID.randomUUID();
+        int version = 3;
 
-        ExtendedHandlaggning extendedHandlaggning = new ExtendedHandlaggning( "test", 123, false );
-        extendedHandlaggning.setId( id );
-        extendedHandlaggning.setArendeId( id.toString() );
+        ExtendedHandlaggning extendedHandlaggning = ExtendedHandlaggning.builder()
+                .id(id)
+                .version(version)
+                .extendedBoolField(false)
+                .extendedIntField(10)
+                .extendedStringField("test")
+                .build();
 
         Handlaggning result = dataTransformer.toHandlaggning( extendedHandlaggning );
 
         assertNotNull( result );
         assertEquals( id, result.getId() );
-        assertEquals( id.toString(), result.getArendeId().orElseThrow() );
+        assertEquals( version, result.getVersion() );
 
         assertEquals( Handlaggning.class, result.getClass() );
         assertNotEquals( ExtendedHandlaggning.class, result.getClass() );
@@ -130,8 +120,19 @@ class DataTransformerTest
     @Test
     void toDataleverans_successful()
     {
+        UUID id = UUID.randomUUID();
         ProducentMetadata expectedMetadata = Fixtures.createProducentmetadata();
-        ExtendedYrkande extendedYrkande = new ExtendedYrkande( "test", 123, false );
+        ExtendedYrkande extendedYrkande = ExtendedYrkande.builder()
+                .id(id)
+                .version(10)
+                .avserBeslut(Collections.emptyList())
+                .avserSakfragaStallningstaganden(Collections.emptyList())
+                .rollerIYrkandet(List.of())
+                .hanterasIHandlaggningar(List.of())
+                .extendedStringField("test")
+                .extendedIntField(123)
+                .extendedBoolField(false)
+                .build();
         Yrkande yrkande = dataTransformer.toYrkande( extendedYrkande );
 
         Dataleverans actual = dataTransformer.toDataLeverans( yrkande, extendedYrkande, PRODUCENT_METADATA );
@@ -158,7 +159,11 @@ class DataTransformerTest
         CodecComponents components = new CodecComponents( codec, inspector );
         DataTransformer transformer = new DataTransformer( components );
 
-        ExtendedYrkande extendedYrkande = new ExtendedYrkande( "test", 123, false );
+        ExtendedYrkande extendedYrkande = ExtendedYrkande.builder()
+                .extendedStringField("test")
+                .extendedIntField(123)
+                .extendedBoolField(false)
+                .build();
         Yrkande yrkande = dataTransformer.toYrkande( extendedYrkande );
 
         when( codec.encode( any() ) )
