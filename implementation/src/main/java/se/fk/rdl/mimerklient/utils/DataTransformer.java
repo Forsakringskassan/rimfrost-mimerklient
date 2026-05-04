@@ -106,12 +106,13 @@ public class DataTransformer
         {
             String parsedData = new String( bytes, StandardCharsets.UTF_8 );
             JsonNode parsedNode = mapper.readTree( parsedData );
-            JsonNode rawDataJson = parsedNode.path( "rawData" );
-            if( rawDataJson == null || rawDataJson.isEmpty() )
+            JsonNode radataJson = parsedNode.path( "radata" );
+            if( radataJson == null || radataJson.isEmpty() || radataJson.isMissingNode() )
             {
-                return parsedNode.path( "radata" ).toString();
+                byte[] rawDataBytes = codec.getCodec().extractRawDataJsonBytes( bytes );
+                return new String( rawDataBytes, StandardCharsets.UTF_8 );
             }
-            return rawDataJson.toString();
+            return radataJson.toString();
         }
         catch( Exception e )
         {
