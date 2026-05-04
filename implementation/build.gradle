@@ -69,3 +69,9 @@ test {
         events "passed", "skipped", "failed"
     }
 }
+
+processResources {
+    filesMatching("application.properties") {
+        expand(version: project.version)
+    }
+}

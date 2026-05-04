@@ -6,6 +6,7 @@ import se.fk.mimer.codec.v1.api.CodecComponents;
 import se.fk.mimer.codec.v1.api.EncodeRequest;
 import se.fk.mimer.codec.v1.dto.Dataleverans;
 import se.fk.mimer.codec.v1.dto.Metadata;
+import se.fk.mimer.datamodel.v1.forman.sakfraga.Sakfraga;
 import se.fk.mimer.datamodel.v1.handlaggning.Handlaggning;
 import se.fk.mimer.datamodel.v1.yrkande.Yrkande;
 import se.fk.mimer.exceptions.MimerKlientException;
@@ -26,9 +27,14 @@ public class DataTransformer
     private final CodecComponents codec;
     private final static ObjectMapper mapper = ObjectMapperFactory.defaultMapper();
 
+    public final String mimerklientVersion;
+    public final String datamodelsVersion;
+
     public DataTransformer( CodecComponents codec )
     {
         this.codec = codec;
+        this.mimerklientVersion = ClientVersion.get();
+        this.datamodelsVersion = Sakfraga.class.getPackage().getImplementationVersion();
     }
 
     public <H extends Handlaggning> Handlaggning toHandlaggning( H extendedHandlaggning )
@@ -73,6 +79,8 @@ public class DataTransformer
                 .korrelationsId( metadata.getKorrelationsId() == null ? "" : metadata.getKorrelationsId() )
                 .producentId( metadata.getProducent() )
                 .publicerareId( metadata.getPublicerare() )
+                .mimerklientVersion( mimerklientVersion )
+                .mimerDatamodelsVersion( datamodelsVersion )
                 .build();
 
         EncodeRequest request = EncodeRequest.builder()

@@ -64,10 +64,11 @@ Biblioteket distribueras via Försäkringskassans [Nexus-repository](https://jav
 
 Följande matris visar vilka versioner av klienten som är kompatibel med vilka versioner av modellerna:
 
-| Klient / modeller | 0.3.2 | 0.3.3 | 0.3.4 | 0.4.0 |
-|-------------------|-------|-------|-------|-------|
-| 0.1.3             | OK    | OK    | OK    | -     |
-| 0.2.1             | -     | -     | -     | OK    |
+| Klient / modeller | 0.3.2 | 0.3.3 | 0.3.4 | 0.4.0 | 0.4.1 |
+|-------------------|-------|-------|-------|-------|-------|
+| 0.1.3             | OK    | OK    | OK    | -     | -     |
+| 0.2.1             | -     | -     | -     | OK    | -     |
+| 0.2.2             | -     | -     | -     | -     | OK    |
 
 
 
@@ -75,7 +76,7 @@ Följande matris visar vilka versioner av klienten som är kompatibel med vilka 
 
 GroupId: se.fk.mimer.klient  
 ArtifactId: lib  
-Version: 0.4.0 
+Version: 0.4.1 
 
 För att använda klientbiblioteket behöver den importeras som en dependency i `build.gradle`.
 
@@ -83,7 +84,7 @@ Exempel för Gradle:
 
 ```java
 dependencies {
-    implementation 'se.fk.mimer.klient:lib:0.4.0'
+    implementation 'se.fk.mimer.klient:lib:0.4.1'
 }
 ```
 
@@ -108,28 +109,30 @@ Exempel:
 import se.fk.mimer.MimerClient;
 import se.fk.mimer.MimerClientConfig;
 import se.fk.mimer.MimerClientFactory;
-
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.util.List;
-import java.util.UUID;
-
 import se.fk.mimer.datamodel.v1.yrkande.Yrkande;
 import se.fk.mimer.model.KonsumentMetadata;
 import se.fk.mimer.model.ProducentMetadata;
 
-public class MimerClientExample {
+import java.net.URI;
+import java.util.List;
+import java.util.UUID;
+
+public class MimerClientExample
+{
 
   public MimerClientExample()
-  {}
+  {
+  }
 
-  public void mimerClientExampleMethod() throws URISyntaxException {
-    URI baseUri = new URI("http://mimer-utv.apps.fkdatadev.sfa.se");
-    MimerClientConfig cfg = new MimerClientConfig(baseUri);
+  public void mimerClientExampleMethod()
+  {
+    URI baseUri = URI.create( "http://mimer-utv.apps.fkdatadev.sfa.se" );
+    MimerClientConfig cfg = new MimerClientConfig( baseUri );
 
-    MimerClient client = MimerClientFactory.create(cfg);
+    MimerClient client = MimerClientFactory.create( cfg );
 
-    String korrelationsId = UUID.randomUUID().toString();       // Valfritt: skapa ett korrelationsId och binda sändningen till.
+    String korrelationsId = UUID.randomUUID().toString();       // Valfritt: skapa ett korrelationsId och binda
+    // sändningen till.
 
     //Spara yrkande, få tillbaka ett leveransId i konsollen.
     ProducentMetadata metadata = new ProducentMetadata(
@@ -142,12 +145,10 @@ public class MimerClientExample {
     );
 
     //Kan även vara en subtyp av 'Yrkande'.
-    Yrkande yrkande = new Yrkande();
-    yrkande.setId(UUID.randomUUID());
-    yrkande.setRevision(1);
+    Yrkande yrkande = createYrkande();
 
-    UUID id = client.sparaYrkande(yrkande, metadata);
-    System.out.println(id);
+    UUID id = client.sparaYrkande( yrkande, metadata );
+    System.out.println( id );
 
     // Nu, hämta vårt Yrkande med leveransId.
     KonsumentMetadata konsumentMetadata = new KonsumentMetadata(
@@ -157,16 +158,27 @@ public class MimerClientExample {
             "DEV"                     //Konsument
     );
 
-    String rawData = client.hamtaLeveransByUuid(id, konsumentMetadata);
+    String rawData = client.hamtaLeveransByUuid( id, konsumentMetadata );
 
     // rawData kommer som en JSON i strängformat i konsollen.
-    System.out.println(rawData);
+    System.out.println( rawData );
 
     // Till sist, hämta med korrelationsId
-    List<String> rawDataList = client.hamtaLeveransByKorrelationsId(korrelationsId, konsumentMetadata);
+    List<String> rawDataList = client.hamtaLeveransByKorrelationsId( korrelationsId, konsumentMetadata );
 
     //Listan kommer som en JSON lista av strängar, varje sträng är ett objekt i JSON format.
-    System.out.println(rawDataList);
+    System.out.println( rawDataList );
+  }
+
+  private Yrkande createYrkande(){
+    return Yrkande.builder()
+            .id( UUID.randomUUID() )
+            .version( 1 )
+            .rollerIYrkandet( List.of() )
+            .avserBeslut( List.of() )
+            .hanterasIHandlaggningar( List.of() )
+            .avserSakfragaStallningstaganden( List.of() )
+            .build();
   }
 }
 ```
