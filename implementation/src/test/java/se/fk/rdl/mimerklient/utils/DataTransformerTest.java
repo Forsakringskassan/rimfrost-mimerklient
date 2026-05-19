@@ -19,11 +19,11 @@ import se.fk.mimer.model.ProducentMetadata;
 import se.fk.rdl.mimerklient.factory.DataTransformerFactory;
 import se.fk.rdl.mimerklient.factory.ObjectMapperFactory;
 import se.fk.rdl.mimerklient.fixtures.Fixtures;
+import se.fk.rdl.mimerklient.fixtures.YrkandeFixtures;
 import se.fk.rdl.mimerklient.testmodels.ExtendedHandlaggning;
 import se.fk.rdl.mimerklient.testmodels.ExtendedYrkande;
 
 import java.util.Base64;
-import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -122,13 +122,18 @@ class DataTransformerTest
     {
         UUID id = UUID.randomUUID();
         ProducentMetadata expectedMetadata = Fixtures.createProducentmetadata();
+        Yrkande yrkandeBas = YrkandeFixtures.createYrkande();
         ExtendedYrkande extendedYrkande = ExtendedYrkande.builder()
                 .id(id)
                 .version(10)
-                .avserBeslut(Collections.emptyList())
-                .avserSakfragaStallningstaganden(Collections.emptyList())
-                .rollerIYrkandet(List.of())
-                .hanterasIHandlaggningar(List.of())
+                .avserBeslut(yrkandeBas.getAvserBeslut())
+                .avserSakfragaStallningstagande(yrkandeBas.getAvserSakfragaStallningstagande())
+                .yrkandeDatum( yrkandeBas.getYrkandeDatum() )
+                .yrkandeStatus( yrkandeBas.getYrkandeStatus() )
+                .from( yrkandeBas.getFrom() )
+                .avserErbjudande( yrkandeBas.getAvserErbjudande() )
+                .rollerIYrkandet(yrkandeBas.getRollerIYrkandet())
+                .hanterasIHandlaggningar(yrkandeBas.getHanterasIHandlaggningar().get())
                 .extendedStringField("test")
                 .extendedIntField(123)
                 .extendedBoolField(false)

@@ -57,16 +57,16 @@ public class DataTransformer
                 .id(extendedYrkande.getId())
                 .version(extendedYrkande.getVersion())
                 .avserBeslut(extendedYrkande.getAvserBeslut())
-                .avserSakfragaStallningstaganden(extendedYrkande.getAvserSakfragaStallningstaganden())
-                .rollerIYrkandet(extendedYrkande.getRollerIYrkandet().orElse(null))
+                .avserSakfragaStallningstagande(extendedYrkande.getAvserSakfragaStallningstagande())
+                .rollerIYrkandet(extendedYrkande.getRollerIYrkandet())
                 .hanterasIHandlaggningar(extendedYrkande.getHanterasIHandlaggningar().orElse(null))
                 .avserBesvarAvBeslut(extendedYrkande.getAvserBesvarAvBeslut().orElse(null))
-                .yrkandeStatus(extendedYrkande.getYrkandeStatus().orElse(null))
+                .yrkandeStatus(extendedYrkande.getYrkandeStatus())
                 .avsikt(extendedYrkande.getAvsikt().orElse(null))
-                .yrkandeDatum(extendedYrkande.getyrkandeDatum().orElse(null))
-                .avserErbjudande(extendedYrkande.getAvserErbjudande().orElse(null))
-                .yrkandeFrom(extendedYrkande.getYrkandeFrom().orElse(null))
-                .yrkandeTom(extendedYrkande.getYrkandeTom().orElse(null))
+                .yrkandeDatum(extendedYrkande.getYrkandeDatum())
+                .avserErbjudande(extendedYrkande.getAvserErbjudande())
+                .from(extendedYrkande.getFrom())
+                .tom(extendedYrkande.getTom().orElse(null))
                 .build();
     }
 
