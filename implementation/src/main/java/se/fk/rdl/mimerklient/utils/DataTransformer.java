@@ -59,7 +59,7 @@ public class DataTransformer
                 .avserBeslut(extendedYrkande.getAvserBeslut())
                 .avserSakfragaStallningstagande(extendedYrkande.getAvserSakfragaStallningstagande())
                 .rollerIYrkandet(extendedYrkande.getRollerIYrkandet())
-                .hanterasIHandlaggningar(extendedYrkande.getHanterasIHandlaggningar().orElse(null))
+                .hanterasIHandlaggningar(extendedYrkande.getHanterasIHandlaggningar())
                 .avserBesvarAvBeslut(extendedYrkande.getAvserBesvarAvBeslut().orElse(null))
                 .yrkandeStatus(extendedYrkande.getYrkandeStatus())
                 .avsikt(extendedYrkande.getAvsikt().orElse(null))

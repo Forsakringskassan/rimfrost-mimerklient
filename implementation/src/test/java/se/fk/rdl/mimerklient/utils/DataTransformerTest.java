@@ -133,7 +133,7 @@ class DataTransformerTest
                 .from( yrkandeBas.getFrom() )
                 .avserErbjudande( yrkandeBas.getAvserErbjudande() )
                 .rollerIYrkandet(yrkandeBas.getRollerIYrkandet())
-                .hanterasIHandlaggningar(yrkandeBas.getHanterasIHandlaggningar().get())
+                .hanterasIHandlaggningar(yrkandeBas.getHanterasIHandlaggningar())
                 .extendedStringField("test")
                 .extendedIntField(123)
                 .extendedBoolField(false)
