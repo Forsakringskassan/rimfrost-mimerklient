@@ -19,8 +19,8 @@ dependencyResolutionManagement {
     versionCatalogs {
         create( "libs" ) {
             library( "lombok", "org.projectlombok:lombok:1.18.38" )
-            library( "mimer.datamodels", "se.fk.mimer.models:models-v1:0.2.8" )
-            library("mimer.codec", "se.fk.mimer.codecs:codec-v1:0.2.8")
+            library( "mimer.datamodels", "se.fk.mimer.models:models-v1:0.2.9" )
+            library("mimer.codec", "se.fk.mimer.codecs:codec-v1:0.2.9")
         }
     }
 }

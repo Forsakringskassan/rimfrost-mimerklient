@@ -46,8 +46,8 @@ public class DataTransformer
                 extendedHandlaggning.getAvserBesvarAvAnvandare().orElse(null),
                 extendedHandlaggning.getHandlaggningsIdTyp(),
                 extendedHandlaggning.getHandlaggningsIdVarde().orElse(null),
-                extendedHandlaggning.getSkapad().orElse(null),
-                extendedHandlaggning.getAvslutad().orElse(null)
+                extendedHandlaggning.getSkapadTS(),
+                extendedHandlaggning.getAvslutadTS().orElse( null )
         );
     }
 
