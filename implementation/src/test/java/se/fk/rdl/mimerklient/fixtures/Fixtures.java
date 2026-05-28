@@ -1,9 +1,9 @@
 package se.fk.rdl.mimerklient.fixtures;
 
-import se.fk.mimer.codec.v1.dto.Dataleverans;
-import se.fk.mimer.codec.v1.dto.Metadata;
-import se.fk.mimer.datamodel.v1.handlaggning.Handlaggning;
-import se.fk.mimer.datamodel.v1.yrkande.Yrkande;
+import se.fk.mimer.datamodel.fixtures.dto.Dataleverans;
+import se.fk.mimer.datamodel.fixtures.dto.Metadata;
+import se.fk.mimer.datamodel.handlaggning.Handlaggning;
+import se.fk.mimer.datamodel.yrkande.Yrkande;
 import se.fk.mimer.model.KonsumentMetadata;
 import se.fk.mimer.model.ProducentMetadata;
 import se.fk.rdl.mimerklient.rest.dto.DataleveransRespons;

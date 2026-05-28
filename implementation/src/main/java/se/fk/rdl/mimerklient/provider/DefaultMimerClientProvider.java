@@ -8,7 +8,9 @@ import se.fk.rdl.mimerklient.factory.DataTransformerFactory;
 import se.fk.rdl.mimerklient.rest.client.SlussenHttpClient;
 import se.fk.rdl.mimerklient.rest.serialization.HttpMapper;
 import se.fk.rdl.mimerklient.rest.transport.HttpTransport;
+import se.fk.rdl.mimerklient.utils.BidragssparrMapper;
 import se.fk.rdl.mimerklient.utils.DataTransformer;
+import se.fk.rdl.mimerklient.utils.YrkandeEnricher;
 
 import java.net.http.HttpClient;
 
@@ -36,6 +38,9 @@ public class DefaultMimerClientProvider implements MimerClientProvider
 
         DataTransformer dataTransformer = DataTransformerFactory.defaultTransformer();
 
-        return new MimerFacade( slussenHttpClient, dataTransformer );
+        BidragssparrMapper bidragssparrMapper = new BidragssparrMapper();
+        YrkandeEnricher yrkandeEnricher = new YrkandeEnricher(bidragssparrMapper);
+
+        return new MimerFacade( slussenHttpClient, dataTransformer, yrkandeEnricher );
     }
 }

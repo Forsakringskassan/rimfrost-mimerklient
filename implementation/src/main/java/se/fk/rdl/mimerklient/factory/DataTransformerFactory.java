@@ -1,7 +1,7 @@
 package se.fk.rdl.mimerklient.factory;
 
-import se.fk.mimer.codec.v1.api.CodecComponents;
-import se.fk.mimer.codec.v1.api.MimerCodecFactory;
+import se.fk.mimer.codec.api.CodecComponents;
+import se.fk.mimer.codec.api.MimerCodecFactory;
 import se.fk.mimer.exceptions.MimerKlientException;
 import se.fk.rdl.mimerklient.utils.DataTransformer;
 

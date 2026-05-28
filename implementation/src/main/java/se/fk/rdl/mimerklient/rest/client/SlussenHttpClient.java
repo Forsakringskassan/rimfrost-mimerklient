@@ -1,6 +1,6 @@
 package se.fk.rdl.mimerklient.rest.client;
 
-import se.fk.mimer.codec.v1.dto.Dataleverans;
+import se.fk.mimer.datamodel.fixtures.dto.Dataleverans;
 import se.fk.rdl.mimerklient.rest.common.Parameters;
 import se.fk.rdl.mimerklient.rest.dto.DataleveransRespons;
 import se.fk.rdl.mimerklient.rest.serialization.HttpMapper;

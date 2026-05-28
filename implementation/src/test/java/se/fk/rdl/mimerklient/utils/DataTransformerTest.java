@@ -8,18 +8,18 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
-import se.fk.mimer.codec.v1.api.Codec;
-import se.fk.mimer.codec.v1.api.CodecComponents;
-import se.fk.mimer.codec.v1.dto.Dataleverans;
-import se.fk.mimer.codec.v1.jsonld.extract.PayloadInspector;
-import se.fk.mimer.datamodel.v1.handlaggning.Handlaggning;
-import se.fk.mimer.datamodel.v1.yrkande.Yrkande;
+import se.fk.mimer.codec.api.Codec;
+import se.fk.mimer.codec.api.CodecComponents;
+import se.fk.mimer.codec.jsonld.extract.PayloadInspector;
+import se.fk.mimer.datamodel.fixtures.YrkandeFixtures;
+import se.fk.mimer.datamodel.fixtures.dto.Dataleverans;
+import se.fk.mimer.datamodel.handlaggning.Handlaggning;
+import se.fk.mimer.datamodel.yrkande.Yrkande;
 import se.fk.mimer.exceptions.MimerKlientException;
 import se.fk.mimer.model.ProducentMetadata;
 import se.fk.rdl.mimerklient.factory.DataTransformerFactory;
 import se.fk.rdl.mimerklient.factory.ObjectMapperFactory;
 import se.fk.rdl.mimerklient.fixtures.Fixtures;
-import se.fk.rdl.mimerklient.fixtures.YrkandeFixtures;
 import se.fk.rdl.mimerklient.testmodels.ExtendedHandlaggning;
 import se.fk.rdl.mimerklient.testmodels.ExtendedYrkande;
 
@@ -70,11 +70,11 @@ class DataTransformerTest
         int version = 3;
 
         ExtendedYrkande extendedYrkande = ExtendedYrkande.builder()
-                .id(id)
-                .version(version)
-                .extendedBoolField(true)
-                .extendedIntField(5)
-                .extendedStringField("test")
+                .id( id )
+                .version( version )
+                .extendedBoolField( true )
+                .extendedIntField( 5 )
+                .extendedStringField( "test" )
                 .build();
 
         Yrkande result = dataTransformer.toYrkande( extendedYrkande );
@@ -97,11 +97,11 @@ class DataTransformerTest
         int version = 3;
 
         ExtendedHandlaggning extendedHandlaggning = ExtendedHandlaggning.builder()
-                .id(id)
-                .version(version)
-                .extendedBoolField(false)
-                .extendedIntField(10)
-                .extendedStringField("test")
+                .id( id )
+                .version( version )
+                .extendedBoolField( false )
+                .extendedIntField( 10 )
+                .extendedStringField( "test" )
                 .build();
 
         Handlaggning result = dataTransformer.toHandlaggning( extendedHandlaggning );
@@ -124,19 +124,19 @@ class DataTransformerTest
         ProducentMetadata expectedMetadata = Fixtures.createProducentmetadata();
         Yrkande yrkandeBas = YrkandeFixtures.createYrkande();
         ExtendedYrkande extendedYrkande = ExtendedYrkande.builder()
-                .id(id)
-                .version(10)
-                .avserBeslut(yrkandeBas.getAvserBeslut())
-                .avserSakfragaStallningstagande(yrkandeBas.getAvserSakfragaStallningstagande())
+                .id( id )
+                .version( 10 )
+                .avserBeslut( yrkandeBas.getAvserBeslut() )
+                .avserSakfragaStallningstagande( yrkandeBas.getAvserSakfragaStallningstagande() )
                 .yrkandeDatum( yrkandeBas.getYrkandeDatum() )
                 .yrkandeStatus( yrkandeBas.getYrkandeStatus() )
                 .from( yrkandeBas.getFrom() )
-                .avserErbjudande( yrkandeBas.getAvserErbjudande() )
-                .rollerIYrkandet(yrkandeBas.getRollerIYrkandet())
-                .hanterasIHandlaggningar(yrkandeBas.getHanterasIHandlaggningar())
-                .extendedStringField("test")
-                .extendedIntField(123)
-                .extendedBoolField(false)
+                .avserIngang( yrkandeBas.getAvserIngang() )
+                .rollerIYrkandet( yrkandeBas.getRollerIYrkandet() )
+                .hanterasIHandlaggningar( yrkandeBas.getHanterasIHandlaggningar() )
+                .extendedStringField( "test" )
+                .extendedIntField( 123 )
+                .extendedBoolField( false )
                 .build();
         Yrkande yrkande = dataTransformer.toYrkande( extendedYrkande );
 
@@ -165,9 +165,9 @@ class DataTransformerTest
         DataTransformer transformer = new DataTransformer( components );
 
         ExtendedYrkande extendedYrkande = ExtendedYrkande.builder()
-                .extendedStringField("test")
-                .extendedIntField(123)
-                .extendedBoolField(false)
+                .extendedStringField( "test" )
+                .extendedIntField( 123 )
+                .extendedBoolField( false )
                 .build();
         Yrkande yrkande = dataTransformer.toYrkande( extendedYrkande );
 

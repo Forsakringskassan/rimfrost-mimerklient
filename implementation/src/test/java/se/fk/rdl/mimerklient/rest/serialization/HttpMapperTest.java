@@ -1,7 +1,7 @@
 package se.fk.rdl.mimerklient.rest.serialization;
 
 import org.junit.jupiter.api.Test;
-import se.fk.mimer.datamodel.v1.yrkande.Yrkande;
+import se.fk.mimer.datamodel.yrkande.Yrkande;
 import se.fk.mimer.exceptions.MimerKlientException;
 import se.fk.rdl.mimerklient.fixtures.Fixtures;
 import se.fk.rdl.mimerklient.rest.dto.DataleveransRespons;

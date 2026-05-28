@@ -8,15 +8,16 @@ import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
-import se.fk.mimer.codec.v1.dto.Dataleverans;
-import se.fk.mimer.datamodel.v1.handlaggning.Handlaggning;
-import se.fk.mimer.datamodel.v1.yrkande.Yrkande;
+import se.fk.mimer.datamodel.fixtures.dto.Dataleverans;
+import se.fk.mimer.datamodel.handlaggning.Handlaggning;
+import se.fk.mimer.datamodel.yrkande.Yrkande;
 import se.fk.mimer.exceptions.MimerKlientException;
 import se.fk.mimer.model.KonsumentMetadata;
 import se.fk.mimer.model.ProducentMetadata;
 import se.fk.rdl.mimerklient.fixtures.Fixtures;
 import se.fk.rdl.mimerklient.rest.client.SlussenHttpClient;
 import se.fk.rdl.mimerklient.utils.DataTransformer;
+import se.fk.rdl.mimerklient.utils.YrkandeEnricher;
 
 import java.util.List;
 import java.util.UUID;
@@ -40,6 +41,8 @@ class MimerFacadeTest
     private static SlussenHttpClient slussenHttpClient;
     @Mock
     private static DataTransformer dataTransformer;
+    @Mock
+    private static YrkandeEnricher yrkandeEnricher;
 
     private static final ProducentMetadata producentMetadata = Fixtures.createProducentmetadata();
     private static final KonsumentMetadata konsumentMetadata = Fixtures.createKonsumentMetadata();
@@ -91,7 +94,7 @@ class MimerFacadeTest
     @Test
     void clientIsNotNull()
     {
-        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer, yrkandeEnricher );
         assertNotNull( facade );
     }
 
@@ -100,7 +103,7 @@ class MimerFacadeTest
     @Test
     void sparaYrkande_successful()
     {
-        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer, yrkandeEnricher );
 
         UUID result = facade.sparaYrkande( yrkande, producentMetadata );
         verify( slussenHttpClient ).processYrkandeDataleverans( any(), any(), any(), any() );
@@ -110,7 +113,7 @@ class MimerFacadeTest
     @Test
     void sparaYrkande_serverError()
     {
-        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer, yrkandeEnricher );
 
         MimerKlientException slussenError = new MimerKlientException( "BOOM" );
 
@@ -129,7 +132,7 @@ class MimerFacadeTest
     @Test
     void sparaYrkande_transformerError()
     {
-        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer, yrkandeEnricher );
 
         MimerKlientException ex = new MimerKlientException( "BOOM" );
 
@@ -147,7 +150,7 @@ class MimerFacadeTest
     @Test
     void sparaHandlaggning_successful()
     {
-        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer, yrkandeEnricher );
 
         UUID result = facade.sparaHandlaggning( handlaggning, producentMetadata );
         verify( slussenHttpClient ).processHandlaggningDataleverans( any(), any(), any(), any() );
@@ -157,7 +160,7 @@ class MimerFacadeTest
     @Test
     void sparaHandlaggning_serverError()
     {
-        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer, yrkandeEnricher );
 
         MimerKlientException slussenError = new MimerKlientException( "BOOM" );
 
@@ -176,7 +179,7 @@ class MimerFacadeTest
     @Test
     void sparaHandlaggning_transformerError()
     {
-        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer, yrkandeEnricher );
 
         MimerKlientException ex = new MimerKlientException( "BOOM" );
 
@@ -195,7 +198,7 @@ class MimerFacadeTest
     @Test
     void hamtaLeveransByKorrelationsId_successful()
     {
-        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer, yrkandeEnricher );
 
         List<String> result = facade.hamtaLeveransByKorrelationsId( KORRELATIONS_ID, konsumentMetadata );
         verify( slussenHttpClient ).getDataleveransByKorrelationId( any(), any(), any(), any(), any() );
@@ -208,7 +211,7 @@ class MimerFacadeTest
     @Test
     void hamtaLeveransByKorrelationsId_serverError()
     {
-        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer, yrkandeEnricher );
 
         MimerKlientException serverError = new MimerKlientException( "BOOM" );
 
@@ -230,7 +233,7 @@ class MimerFacadeTest
     @Test
     void hamtaLeveransByUuid_successful()
     {
-        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer, yrkandeEnricher );
 
         String result = facade.hamtaLeveransByUuid( DUMMY_UUID, konsumentMetadata );
         verify( slussenHttpClient ).getDataDeliveryFromS3( any(), any(), any(), any(), any() );
@@ -240,7 +243,7 @@ class MimerFacadeTest
     @Test
     void hamtaLeveransByUuid_serverError()
     {
-        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer, yrkandeEnricher );
 
         MimerKlientException serverError = new MimerKlientException( "BOOM" );
 

@@ -2,13 +2,13 @@ package se.fk.rdl.mimerklient.utils;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import se.fk.mimer.codec.v1.api.CodecComponents;
-import se.fk.mimer.codec.v1.api.EncodeRequest;
-import se.fk.mimer.codec.v1.dto.Dataleverans;
-import se.fk.mimer.codec.v1.dto.Metadata;
-import se.fk.mimer.datamodel.v1.forman.sakfraga.Sakfraga;
-import se.fk.mimer.datamodel.v1.handlaggning.Handlaggning;
-import se.fk.mimer.datamodel.v1.yrkande.Yrkande;
+import se.fk.mimer.codec.api.CodecComponents;
+import se.fk.mimer.codec.api.EncodeRequest;
+import se.fk.mimer.datamodel.fixtures.dto.Dataleverans;
+import se.fk.mimer.datamodel.fixtures.dto.Metadata;
+import se.fk.mimer.datamodel.handlaggning.Handlaggning;
+import se.fk.mimer.datamodel.sakfragastallningstagande.SakfragaStallningstagande;
+import se.fk.mimer.datamodel.yrkande.Yrkande;
 import se.fk.mimer.exceptions.MimerKlientException;
 import se.fk.mimer.model.ProducentMetadata;
 import se.fk.rdl.mimerklient.factory.ObjectMapperFactory;
@@ -34,39 +34,39 @@ public class DataTransformer
     {
         this.codec = codec;
         this.mimerklientVersion = ClientVersion.get();
-        this.datamodelsVersion = Sakfraga.class.getPackage().getImplementationVersion();
+        this.datamodelsVersion = SakfragaStallningstagande.class.getPackage().getImplementationVersion();
     }
 
     public <H extends Handlaggning> Handlaggning toHandlaggning( H extendedHandlaggning )
     {
-        return new Handlaggning(
-                extendedHandlaggning.getId(),
-                extendedHandlaggning.getVersion(),
-                extendedHandlaggning.getAvserHandlaggningsspecifikation(),
-                extendedHandlaggning.getAvserBesvarAvAnvandare().orElse(null),
-                extendedHandlaggning.getHandlaggningsIdTyp(),
-                extendedHandlaggning.getHandlaggningsIdVarde().orElse(null),
-                extendedHandlaggning.getSkapadTS(),
-                extendedHandlaggning.getAvslutadTS().orElse( null )
-        );
+        return Handlaggning.builder()
+                .id( extendedHandlaggning.getId() )
+                .version( extendedHandlaggning.getVersion() )
+                .avserHandlaggningsspecifikation( extendedHandlaggning.getAvserHandlaggningsspecifikation() )
+                .avserBesvarAvAnvandare( extendedHandlaggning.getAvserBesvarAvAnvandare().orElse( null ) )
+                .handlaggningsIdTyp( extendedHandlaggning.getHandlaggningsIdTyp() )
+                .handlaggningsIdVarde( extendedHandlaggning.getHandlaggningsIdVarde().orElse( null ) )
+                .skapadTS( extendedHandlaggning.getSkapadTS() )
+                .avslutadTS( extendedHandlaggning.getAvslutadTS().orElse( null ) )
+                .build();
     }
 
     public <Y extends Yrkande> Yrkande toYrkande( Y extendedYrkande )
     {
         return Yrkande.builder()
-                .id(extendedYrkande.getId())
-                .version(extendedYrkande.getVersion())
-                .avserBeslut(extendedYrkande.getAvserBeslut())
-                .avserSakfragaStallningstagande(extendedYrkande.getAvserSakfragaStallningstagande())
-                .rollerIYrkandet(extendedYrkande.getRollerIYrkandet())
-                .hanterasIHandlaggningar(extendedYrkande.getHanterasIHandlaggningar())
-                .avserBesvarAvBeslut(extendedYrkande.getAvserBesvarAvBeslut().orElse(null))
-                .yrkandeStatus(extendedYrkande.getYrkandeStatus())
-                .avsikt(extendedYrkande.getAvsikt().orElse(null))
-                .yrkandeDatum(extendedYrkande.getYrkandeDatum())
-                .avserErbjudande(extendedYrkande.getAvserErbjudande())
-                .from(extendedYrkande.getFrom())
-                .tom(extendedYrkande.getTom().orElse(null))
+                .id( extendedYrkande.getId() )
+                .version( extendedYrkande.getVersion() )
+                .avserBeslut( extendedYrkande.getAvserBeslut() )
+                .avserSakfragaStallningstagande( extendedYrkande.getAvserSakfragaStallningstagande() )
+                .rollerIYrkandet( extendedYrkande.getRollerIYrkandet() )
+                .hanterasIHandlaggningar( extendedYrkande.getHanterasIHandlaggningar() )
+                .avserBesvarAvBeslut( extendedYrkande.getAvserBesvarAvBeslut().orElse( null ) )
+                .yrkandeStatus( extendedYrkande.getYrkandeStatus() )
+                .avsikt( extendedYrkande.getAvsikt().orElse( null ) )
+                .yrkandeDatum( extendedYrkande.getYrkandeDatum() )
+                .avserIngang( extendedYrkande.getAvserIngang() )
+                .from( extendedYrkande.getFrom() )
+                .tom( extendedYrkande.getTom().orElse( null ) )
                 .build();
     }
 
