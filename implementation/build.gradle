@@ -41,8 +41,8 @@ publishing {
         maven {
             url = version ==~ /\d+.\d+.\d+/ ? uploadURLReleases : uploadURLSnapshots
             credentials {
-                username uploadUser
-                password uploadPassword
+                username = uploadUser
+                password = uploadPassword
             }
         }
     }
@@ -66,7 +66,7 @@ test {
     }
 
     testLogging {
-        events "passed", "skipped", "failed"
+        events = ["passed", "skipped", "failed"]
     }
 }
 

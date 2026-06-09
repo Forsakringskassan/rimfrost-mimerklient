@@ -26,8 +26,8 @@ publishing {
         maven {
             url = version ==~ /\d+.\d+.\d+/ ? uploadURLReleases : uploadURLSnapshots
             credentials {
-                username uploadUser
-                password uploadPassword
+                username = uploadUser
+                password = uploadPassword
             }
         }
     }
@@ -44,10 +44,10 @@ jacocoTestReport {
 test {
     finalizedBy jacocoTestReport
     jacocoTestReport {
-        enabled true
+        enabled = true
     }
     useJUnitPlatform()
     testLogging {
-        events "passed", "skipped", "failed"
+        events = ["passed", "skipped", "failed"]
     }
 }
