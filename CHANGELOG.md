@@ -1,8 +1,19 @@
 # Changelog
 
+Alla ändringar noteras här under:
+
+## 0.6.0
+
+- Datum: 2026-06-15
+- Branch: `feature/DST-204-uppdatera-klienten-att-anvanda-sig-av-datamodell-0.4.3`
+
+**Ändringar**:
+- Tagit bort BidragssparrsMapper, YrkandeEnricher och ReferensData klasserna
+  - _Behövs inte längre då relationerna mappas direkt i deras enums i mimer-datamodels_
+
 ## 0.5.0
 
-- Datum: 2026-02-28
+- Datum: 2026-05-28
 - Branch: `feature/KOAN-10061-uppdatera-mimer-klient-med-senaste-referensdata-fran-datamodels`
 - Beslut enligt: [ADR-RDL-012](https://confluence.sfa.se/spaces/RD/pages/2661222702/ADR-RDL-012+Anv%C3%A4nd+BSPTyper+f%C3%B6r+bidragssp%C3%A4rr)
 

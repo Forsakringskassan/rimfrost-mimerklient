@@ -44,7 +44,7 @@ public class DataTransformer
                 .version( extendedHandlaggning.getVersion() )
                 .avserHandlaggningsspecifikation( extendedHandlaggning.getAvserHandlaggningsspecifikation() )
                 .avserBesvarAvAnvandare( extendedHandlaggning.getAvserBesvarAvAnvandare().orElse( null ) )
-                .handlaggningsIdTyp( extendedHandlaggning.getHandlaggningsIdTyp() )
+                .handlaggningsIDTyp( extendedHandlaggning.getHandlaggningsIDTyp() )
                 .handlaggningsIdVarde( extendedHandlaggning.getHandlaggningsIdVarde().orElse( null ) )
                 .skapadTS( extendedHandlaggning.getSkapadTS() )
                 .avslutadTS( extendedHandlaggning.getAvslutadTS().orElse( null ) )

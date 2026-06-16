@@ -26,7 +26,6 @@ Biblioteket är inte:
 
 Klienten behöver:
 - Ta emot och paketera **Yrkande** objekt i ett **Dataleverans**-meddelande enligt senaste **Codec** version.
-  - Om **Yrkandet** innehåller en **Bidragsspärr** behöver denna mappas enligt [ADR-RDL-012](https://confluence.sfa.se/spaces/RD/pages/2661222702/ADR-RDL-012+Anv%C3%A4nd+BSPTyper+f%C3%B6r+bidragssp%C3%A4rr)
 - Skicka det paketerade **Yrkande** objektet till korrekt endpoint i **Mimer**.
 - Ta emot och paketera **Handlaggning** objekt i ett **Dataleverans**-meddelande enligt senaste **Codec** version.
 - Skicka det paketerade **Handlaggning** objektet till korrekt endpoint i **Mimer**.
@@ -66,17 +65,18 @@ Biblioteket distribueras via Försäkringskassans [Nexus-repository](https://jav
 Matrisen nedan visar vilka versioner av klienten som är kompatibel med vilka versioner av modellerna.
 X-axeln representerar Klient version, Y-axeln representerar Modell version.
 
-| Modeller / Klient | 0.3.2 | 0.3.3 | 0.3.4 | 0.4.0 | 0.4.1 | 0.4.2 | 0.4.3 | 0.4.4 | 0.4.5 | 0.4.6 | 0.5.0 |
-|-------------------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|
-| 0.1.3             | OK    | OK    | OK    | -     | -     | -     | -     | -     | -     | -     | -     |
-| 0.2.1             | -     | -     | -     | OK    | -     | -     | -     | -     | -     | -     | -     |
-| 0.2.2             | -     | -     | -     | -     | OK    | -     | -     | -     | -     | -     | -     |
-| 0.2.3             | -     | -     | -     | -     | -     | OK    | -     | -     | -     | -     | -     |
-| 0.2.6             | -     | -     | -     | -     | -     | -     | OK    | -     | -     | -     | -     |
-| 0.2.8             | -     | -     | -     | -     | -     | -     | -     | OK    | -     | -     | -     |
-| 0.2.9             | -     | -     | -     | -     | -     | -     | -     | -     | OK    | OK    | -     |
-| 0.2.10            | -     | -     | -     | -     | -     | -     | -     | -     | OK    | OK    | -     |
-| 0.3.0             | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | OK    |
+| Modeller / Klient | 0.3.2 | 0.3.3 | 0.3.4 | 0.4.0 | 0.4.1 | 0.4.2 | 0.4.3 | 0.4.4 | 0.4.5 | 0.4.6 | 0.5.0 | 0.6.0 |
+|-------------------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|
+| 0.1.3             | OK    | OK    | OK    | -     | -     | -     | -     | -     | -     | -     | -     | -     |
+| 0.2.1             | -     | -     | -     | OK    | -     | -     | -     | -     | -     | -     | -     | -     |
+| 0.2.2             | -     | -     | -     | -     | OK    | -     | -     | -     | -     | -     | -     | -     |
+| 0.2.3             | -     | -     | -     | -     | -     | OK    | -     | -     | -     | -     | -     | -     |
+| 0.2.6             | -     | -     | -     | -     | -     | -     | OK    | -     | -     | -     | -     | -     |
+| 0.2.8             | -     | -     | -     | -     | -     | -     | -     | OK    | -     | -     | -     | -     |
+| 0.2.9             | -     | -     | -     | -     | -     | -     | -     | -     | OK    | OK    | -     | -     |
+| 0.2.10            | -     | -     | -     | -     | -     | -     | -     | -     | OK    | OK    | -     | -     |
+| 0.3.0             | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | OK    | -     |
+| 0.4.3             | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | OK    |
 
 
 
@@ -84,7 +84,7 @@ X-axeln representerar Klient version, Y-axeln representerar Modell version.
 
 GroupId: se.fk.mimer.klient  
 ArtifactId: lib  
-Version: 0.5.0 
+Version: 0.6.0 
 
 För att använda klientbiblioteket behöver den importeras som en dependency i `build.gradle`.
 
@@ -92,7 +92,7 @@ Exempel för Gradle:
 
 ```java
 dependencies {
-    implementation 'se.fk.mimer.klient:lib:0.5.0'
+    implementation 'se.fk.mimer.klient:lib:0.6.0'
 }
 ```
 
@@ -117,7 +117,7 @@ Exempel:
 import se.fk.mimer.MimerClient;
 import se.fk.mimer.MimerClientConfig;
 import se.fk.mimer.MimerClientFactory;
-import se.fk.mimer.datamodel.fixtures.YrkandeFixtures;
+import se.fk.mimer.datamodel.fixtures.yrkande.YrkandeFixtures;
 import se.fk.mimer.datamodel.yrkande.Yrkande;
 import se.fk.mimer.model.KonsumentMetadata;
 import se.fk.mimer.model.ProducentMetadata;
@@ -145,7 +145,7 @@ public class MimerClientExample
 
     //Spara yrkande, få tillbaka ett leveransId i konsollen.
     ProducentMetadata metadata = new ProducentMetadata(
-            "DEV",                    //Användare
+            "DEV",                              //Avsändare
             "1234",                             //Kortnr
             UUID.randomUUID(),                  //BreadcrumbId
             "DEV",                              //Producent
@@ -161,7 +161,7 @@ public class MimerClientExample
 
     // Nu, hämta vårt Yrkande med leveransId.
     KonsumentMetadata konsumentMetadata = new KonsumentMetadata(
-            "DEV",           //Användare
+            "DEV",                    //Avsändare
             "1234",                   //Kortnr
             UUID.randomUUID(),        //BreadcrumbId
             "DEV"                     //Konsument

@@ -9,7 +9,6 @@ import se.fk.mimer.model.ProducentMetadata;
 import se.fk.rdl.mimerklient.rest.client.SlussenClient;
 import se.fk.rdl.mimerklient.rest.dto.DataleveransRespons;
 import se.fk.rdl.mimerklient.utils.DataTransformer;
-import se.fk.rdl.mimerklient.utils.YrkandeEnricher;
 
 import java.util.List;
 import java.util.UUID;
@@ -18,21 +17,17 @@ public class MimerFacade implements se.fk.mimer.MimerClient
 {
     private final DataTransformer dataTransformer;
     private final SlussenClient slussenClient;
-    private final YrkandeEnricher yrkandeEnricher;
 
-    public MimerFacade( SlussenClient slussenClient, DataTransformer dataTransformer, YrkandeEnricher yrkandeEnricher )
+    public MimerFacade( SlussenClient slussenClient, DataTransformer dataTransformer)
     {
         this.slussenClient = slussenClient;
         this.dataTransformer = dataTransformer;
-        this.yrkandeEnricher = yrkandeEnricher;
     }
 
     @Override
     public <Y extends Yrkande> UUID sparaYrkande( Y extendedYrkande, ProducentMetadata metadata )
     {
         Yrkande yrkande = dataTransformer.toYrkande( extendedYrkande );
-        yrkandeEnricher.enrich( yrkande );
-
         Dataleverans dataleverans = dataTransformer.toDataLeverans( yrkande, extendedYrkande, metadata );
 
         DataleveransRespons response = slussenClient.processYrkandeDataleverans(

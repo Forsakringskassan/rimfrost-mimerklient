@@ -17,7 +17,6 @@ import se.fk.mimer.model.ProducentMetadata;
 import se.fk.rdl.mimerklient.fixtures.Fixtures;
 import se.fk.rdl.mimerklient.rest.client.SlussenHttpClient;
 import se.fk.rdl.mimerklient.utils.DataTransformer;
-import se.fk.rdl.mimerklient.utils.YrkandeEnricher;
 
 import java.util.List;
 import java.util.UUID;
@@ -26,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -41,8 +41,6 @@ class MimerFacadeTest
     private static SlussenHttpClient slussenHttpClient;
     @Mock
     private static DataTransformer dataTransformer;
-    @Mock
-    private static YrkandeEnricher yrkandeEnricher;
 
     private static final ProducentMetadata producentMetadata = Fixtures.createProducentmetadata();
     private static final KonsumentMetadata konsumentMetadata = Fixtures.createKonsumentMetadata();
@@ -67,7 +65,7 @@ class MimerFacadeTest
         when( dataTransformer.extractRawDataJson( any( byte[].class ) ) )
                 .thenReturn( Fixtures.DUMMY_BODY );
 
-        when( dataTransformer.convertToListWithRawDataJson( any( List.class ) ) )
+        when( dataTransformer.convertToListWithRawDataJson( anyList( ) ) )
                 .thenReturn( Fixtures.LIST_WITH_DUMMY_BODY );
 
         when( slussenHttpClient.processYrkandeDataleverans( anyString(), anyString(), anyString(), any() ) )
@@ -94,7 +92,7 @@ class MimerFacadeTest
     @Test
     void clientIsNotNull()
     {
-        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer, yrkandeEnricher );
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
         assertNotNull( facade );
     }
 
@@ -103,7 +101,7 @@ class MimerFacadeTest
     @Test
     void sparaYrkande_successful()
     {
-        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer, yrkandeEnricher );
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
 
         UUID result = facade.sparaYrkande( yrkande, producentMetadata );
         verify( slussenHttpClient ).processYrkandeDataleverans( any(), any(), any(), any() );
@@ -113,7 +111,7 @@ class MimerFacadeTest
     @Test
     void sparaYrkande_serverError()
     {
-        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer, yrkandeEnricher );
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
 
         MimerKlientException slussenError = new MimerKlientException( "BOOM" );
 
@@ -132,7 +130,7 @@ class MimerFacadeTest
     @Test
     void sparaYrkande_transformerError()
     {
-        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer, yrkandeEnricher );
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
 
         MimerKlientException ex = new MimerKlientException( "BOOM" );
 
@@ -150,7 +148,7 @@ class MimerFacadeTest
     @Test
     void sparaHandlaggning_successful()
     {
-        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer, yrkandeEnricher );
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
 
         UUID result = facade.sparaHandlaggning( handlaggning, producentMetadata );
         verify( slussenHttpClient ).processHandlaggningDataleverans( any(), any(), any(), any() );
@@ -160,7 +158,7 @@ class MimerFacadeTest
     @Test
     void sparaHandlaggning_serverError()
     {
-        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer, yrkandeEnricher );
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
 
         MimerKlientException slussenError = new MimerKlientException( "BOOM" );
 
@@ -179,7 +177,7 @@ class MimerFacadeTest
     @Test
     void sparaHandlaggning_transformerError()
     {
-        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer, yrkandeEnricher );
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
 
         MimerKlientException ex = new MimerKlientException( "BOOM" );
 
@@ -198,7 +196,7 @@ class MimerFacadeTest
     @Test
     void hamtaLeveransByKorrelationsId_successful()
     {
-        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer, yrkandeEnricher );
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
 
         List<String> result = facade.hamtaLeveransByKorrelationsId( KORRELATIONS_ID, konsumentMetadata );
         verify( slussenHttpClient ).getDataleveransByKorrelationId( any(), any(), any(), any(), any() );
@@ -211,7 +209,7 @@ class MimerFacadeTest
     @Test
     void hamtaLeveransByKorrelationsId_serverError()
     {
-        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer, yrkandeEnricher );
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
 
         MimerKlientException serverError = new MimerKlientException( "BOOM" );
 
@@ -233,7 +231,7 @@ class MimerFacadeTest
     @Test
     void hamtaLeveransByUuid_successful()
     {
-        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer, yrkandeEnricher );
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
 
         String result = facade.hamtaLeveransByUuid( DUMMY_UUID, konsumentMetadata );
         verify( slussenHttpClient ).getDataDeliveryFromS3( any(), any(), any(), any(), any() );
@@ -243,7 +241,7 @@ class MimerFacadeTest
     @Test
     void hamtaLeveransByUuid_serverError()
     {
-        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer, yrkandeEnricher );
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
 
         MimerKlientException serverError = new MimerKlientException( "BOOM" );
 
