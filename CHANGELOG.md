@@ -2,6 +2,14 @@
 
 Alla ändringar noteras här under:
 
+## 0.6.1
+
+- Datum 2026-06-16
+- Branch: `feature/DST-154
+- 
+  **Ändringar**:
+- La in javadocs i build.gradle så att det följer med klienten när man importerar den
+
 ## 0.6.0
 
 - Datum: 2026-06-15
@@ -13,7 +21,7 @@ Alla ändringar noteras här under:
 
 ## 0.5.0
 
-- Datum: 2026-05-28
+- Datum: 2026-02-28
 - Branch: `feature/KOAN-10061-uppdatera-mimer-klient-med-senaste-referensdata-fran-datamodels`
 - Beslut enligt: [ADR-RDL-012](https://confluence.sfa.se/spaces/RD/pages/2661222702/ADR-RDL-012+Anv%C3%A4nd+BSPTyper+f%C3%B6r+bidragssp%C3%A4rr)
 

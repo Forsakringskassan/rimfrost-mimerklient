@@ -51,3 +51,12 @@ test {
         events = ["passed", "skipped", "failed"]
     }
 }
+
+javadoc {
+    source = sourceSets.main.allJava
+    source += project(':api').sourceSets.main.allJava
+    source += project(':implementation').sourceSets.main.allJava
+    classpath = configurations.compileClasspath
+    classpath += project(':api').sourceSets.main.compileClasspath
+    classpath += project(':implementation').sourceSets.main.compileClasspath
+}
