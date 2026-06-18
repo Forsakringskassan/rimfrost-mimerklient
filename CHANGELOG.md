@@ -2,6 +2,13 @@
 
 Alla ändringar noteras här under:
 
+## 0.6.2
+
+Datum: 2026-06-18
+
+**Ändringar**
+- Uppdatering av dependency version för modell och codec
+
 ## 0.6.1
 
 - Datum 2026-06-16

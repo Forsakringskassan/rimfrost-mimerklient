@@ -65,26 +65,26 @@ Biblioteket distribueras via Försäkringskassans [Nexus-repository](https://jav
 Matrisen nedan visar vilka versioner av klienten som är kompatibel med vilka versioner av modellerna.
 X-axeln representerar Klient version, Y-axeln representerar Modell version.
 
-| Modeller / Klient | 0.3.2 | 0.3.3 | 0.3.4 | 0.4.0 | 0.4.1 | 0.4.2 | 0.4.3 | 0.4.4 | 0.4.5 | 0.4.6 | 0.5.0 | 0.6.0 |
-|-------------------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|
-| 0.1.3             | OK    | OK    | OK    | -     | -     | -     | -     | -     | -     | -     | -     | -     |
-| 0.2.1             | -     | -     | -     | OK    | -     | -     | -     | -     | -     | -     | -     | -     |
-| 0.2.2             | -     | -     | -     | -     | OK    | -     | -     | -     | -     | -     | -     | -     |
-| 0.2.3             | -     | -     | -     | -     | -     | OK    | -     | -     | -     | -     | -     | -     |
-| 0.2.6             | -     | -     | -     | -     | -     | -     | OK    | -     | -     | -     | -     | -     |
-| 0.2.8             | -     | -     | -     | -     | -     | -     | -     | OK    | -     | -     | -     | -     |
-| 0.2.9             | -     | -     | -     | -     | -     | -     | -     | -     | OK    | OK    | -     | -     |
-| 0.2.10            | -     | -     | -     | -     | -     | -     | -     | -     | OK    | OK    | -     | -     |
-| 0.3.0             | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | OK    | -     |
-| 0.4.3             | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | OK    |
-
+| Modeller / Klient | 0.3.2 | 0.3.3 | 0.3.4 | 0.4.0 | 0.4.1 | 0.4.2 | 0.4.3 | 0.4.4 | 0.4.5 | 0.4.6 | 0.5.0 | 0.6.0 | 0.6.1 | 0.6.2 |
+|-------------------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|
+| 0.1.3             | OK    | OK    | OK    | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     |
+| 0.2.1             | -     | -     | -     | OK    | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     |
+| 0.2.2             | -     | -     | -     | -     | OK    | -     | -     | -     | -     | -     | -     | -     | -     | -     |
+| 0.2.3             | -     | -     | -     | -     | -     | OK    | -     | -     | -     | -     | -     | -     | -     | -     |
+| 0.2.6             | -     | -     | -     | -     | -     | -     | OK    | -     | -     | -     | -     | -     | -     | -     |
+| 0.2.8             | -     | -     | -     | -     | -     | -     | -     | OK    | -     | -     | -     | -     | -     | -     |
+| 0.2.9             | -     | -     | -     | -     | -     | -     | -     | -     | OK    | OK    | -     | -     | -     | -     |
+| 0.2.10            | -     | -     | -     | -     | -     | -     | -     | -     | OK    | OK    | -     | -     | -     | -     |
+| 0.3.0             | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | OK    | -     | -     | -     |
+| 0.4.3             | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | OK    | OK    | -     |
+| 0.4.4             | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | OK    |
 
 
 ## Installation
 
 GroupId: se.fk.mimer.klient  
 ArtifactId: lib  
-Version: 0.6.0 
+Version: 0.6.2 
 
 För att använda klientbiblioteket behöver den importeras som en dependency i `build.gradle`.
 
@@ -92,7 +92,7 @@ Exempel för Gradle:
 
 ```java
 dependencies {
-    implementation 'se.fk.mimer.klient:lib:0.6.0'
+    implementation 'se.fk.mimer.klient:lib:0.6.2'
 }
 ```
 
@@ -293,4 +293,4 @@ Målet med SPI-lösningen är att:
 
 ---
 
-- Senast uppdaterad: 2026-05-28
+- Senast uppdaterad: 2026-06-18
