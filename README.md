@@ -65,7 +65,7 @@ Biblioteket distribueras via Försäkringskassans [Nexus-repository](https://jav
 Matrisen nedan visar vilka versioner av klienten som är kompatibel med vilka versioner av modellerna.
 X-axeln representerar Klient version, Y-axeln representerar Modell version.
 
-| Modeller / Klient | 0.3.2 | 0.3.3 | 0.3.4 | 0.4.0 | 0.4.1 | 0.4.2 | 0.4.3 | 0.4.4 | 0.4.5 | 0.4.6 | 0.5.0 | 0.6.0 | 0.6.1 | 0.6.2 | 0.6.3 |
+| Modeller / Klient | 0.3.2 | 0.3.3 | 0.3.4 | 0.4.0 | 0.4.1 | 0.4.2 | 0.4.3 | 0.4.4 | 0.4.5 | 0.4.6 | 0.5.0 | 0.6.0 | 0.6.1 | 0.6.2 | 0.6.4 |
 |-------------------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|
 | 0.1.3             | OK    | OK    | OK    | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     |
 | 0.2.1             | -     | -     | -     | OK    | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     |

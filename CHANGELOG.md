@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.4
+
+Datum 2026-06-25
+
+Versionbump för att Nexus kapade 0.6.3
+
 Alla ändringar noteras här under:
 
 ## 0.6.3
