@@ -1,12 +1,19 @@
 # Changelog
 
+Alla ändringar noteras här under:
+
+## 0.6.5
+
+Datum: 2026-06-29
+
+**Ändringar**
+- Uppdatering av dependency version för modell och codec till `0.4.9`
+
 ## 0.6.4
 
 Datum 2026-06-25
 
 Versionbump för att Nexus kapade 0.6.3
-
-Alla ändringar noteras här under:
 
 ## 0.6.3
 
@@ -14,7 +21,6 @@ Datum: 2026-06-18
 
 **Ändringar**
 - Uppdatering av dependency version för modell och codec till 0.4.7
-
 
 ## 0.6.2
 
