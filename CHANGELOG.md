@@ -2,6 +2,14 @@
 
 Alla ändringar noteras här under:
 
+## 0.6.6
+
+- Datum: 2026-06-30
+- Branch: `feature/DST-312-klient-till-0.4.10`
+
+**Ändringar**
+- Uppdatering av dependency version för modell och codec till `0.4.10`
+
 ## 0.6.5
 
 Datum: 2026-06-29
