@@ -1,7 +1,7 @@
 package se.fk.rdl.mimerklient.facade;
 
 
-import se.fk.mimer.datamodel.fixtures.dto.Dataleverans;
+import se.fk.mimer.datamodel.dto.Dataleverans;
 import se.fk.mimer.datamodel.handlaggning.Handlaggning;
 import se.fk.mimer.datamodel.yrkande.Yrkande;
 import se.fk.mimer.model.KonsumentMetadata;

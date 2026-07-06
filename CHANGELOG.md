@@ -2,6 +2,14 @@
 
 Alla ändringar noteras här under:
 
+## 0.6.7
+
+- Datum: 2026-07-06
+- Branch: `feature/DST-324-klient-till-0.5.2`
+
+**Ändringar**
+- Uppdatering av dependency version för modell och codec till `0.5.2`
+
 ## 0.6.6
 
 - Datum: 2026-06-30
