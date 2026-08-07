@@ -2,6 +2,14 @@
 
 Alla ändringar noteras här under:
 
+## 0.6.8
+
+- Datum: 2026-08-04
+- Branch: `feature/DST-341-formansarendeid-nullable`
+
+**Ändringar**
+- Uppdatering av dependency version för modell och codec till `0.5.4`
+
 ## 0.6.7
 
 - Datum: 2026-07-06
