@@ -2,6 +2,14 @@
 
 Alla ändringar noteras här under:
 
+## 0.7.0
+
+- Datum: 2026-09-08
+- Branch: `feature/DST-437-klient-uppdaterad-med-senaste-modeller`
+
+
+**Ändringar**
+- Uppdatering av dependency version för modell, codec och fixtures till `0.6.0`
 ## 0.6.8
 
 - Datum: 2026-08-04
