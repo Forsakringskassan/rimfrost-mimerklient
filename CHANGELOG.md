@@ -2,6 +2,15 @@
 
 Alla ändringar noteras här under:
 
+## 0.7.2
+
+- Datum: 2026-09-25
+- Branch: `feature/fix-models-and-codec-version-for-nsp`
+
+
+**Ändringar**
+- Changelog uppdatering med fixar
+
 ## 0.7.1
 
 - Datum: 2026-09-09
@@ -20,6 +29,23 @@ Alla ändringar noteras här under:
 **Ändringar**
 - Uppdatering av dependency version för modell, codec och fixtures till `0.6.0`
 
+
+## 0.6.10
+
+- Datum: 2026-09-25
+- Branch: `feature/fix-models-and-codec-version-for-nsp`
+
+**Ändringar**
+- Uppdatering av dependency version för modell och codec till `0.5.12`
+
+
+## 0.6.9
+
+- Datum: 2026-09-23
+- Branch: `feature/DST-538-fix-model-version-for-nsp`
+
+**Ändringar**
+- Uppdatering av dependency version för modell och codec till `0.5.11`
 
 ## 0.6.8
 
