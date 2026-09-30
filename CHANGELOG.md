@@ -2,6 +2,14 @@
 
 Alla ändringar noteras här under:
 
+## 0.8.0
+
+- Datum: 2026-09-28
+- Branch: `feature/DST-588-klient`
+
+**Änringar**
+- Model/Codec till 0.6.5
+
 ## 0.7.2
 
 - Datum: 2026-09-25
