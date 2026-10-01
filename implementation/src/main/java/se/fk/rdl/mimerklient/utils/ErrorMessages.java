@@ -22,8 +22,7 @@ public class ErrorMessages
         public static final String COMMON = "Anropet mot Mimer misslyckades. ";
     }
 
-    public static final String ENCODE_DELIVERY_ERROR = "Gick inte att encoda leveransen: ";
-    public static final String CODEC_CREATION_ERROR = "Kunde inte skapa instans av MimerCodec: ";
+    public static final String DELIVERY_PARSE_ERROR = "Gick inte att paketera leveransen: ";
     public static final String DATALEVERANS_RESPONSE_PARSE_ERROR = "Kunde inte parsa respons från Mimer: ";
     public static final String DATALEVERANS_RESPONSE_INVALID_ERROR = "Ogiltligt svar från Mimer";
 }

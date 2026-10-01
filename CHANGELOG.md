@@ -2,6 +2,14 @@
 
 Alla ändringar noteras här under:
 
+## 1.0.0
+
+- Datum: 2026-09-30
+- Branch: `feature/DST-493-ta-bort-codec-fran-mimer-klienten`
+
+**Änringar**
+- Tagit bort **Codec** från klienten
+
 ## 0.8.0
 
 - Datum: 2026-09-28

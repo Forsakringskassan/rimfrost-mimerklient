@@ -27,8 +27,7 @@ public class MimerFacade implements se.fk.mimer.MimerClient
     @Override
     public <Y extends Yrkande> UUID sparaYrkande( Y extendedYrkande, ProducentMetadata metadata )
     {
-        Yrkande yrkande = dataTransformer.toYrkande( extendedYrkande );
-        Dataleverans dataleverans = dataTransformer.toDataLeverans( yrkande, extendedYrkande, metadata );
+        Dataleverans dataleverans = dataTransformer.toDataLeverans( extendedYrkande, metadata );
 
         DataleveransRespons response = slussenClient.processYrkandeDataleverans(
                 metadata.getAvsandare(),
@@ -43,8 +42,7 @@ public class MimerFacade implements se.fk.mimer.MimerClient
     @Override
     public <H extends Handlaggning> UUID sparaHandlaggning( H extendedHandlaggning, ProducentMetadata metadata )
     {
-        Handlaggning handlaggning = dataTransformer.toHandlaggning( extendedHandlaggning );
-        Dataleverans dataleverans = dataTransformer.toDataLeverans( handlaggning, extendedHandlaggning, metadata );
+        Dataleverans dataleverans = dataTransformer.toDataLeverans( extendedHandlaggning, metadata );
 
         DataleveransRespons response = slussenClient.processHandlaggningDataleverans(
                 metadata.getAvsandare(),

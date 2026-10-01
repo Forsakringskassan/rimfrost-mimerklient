@@ -17,9 +17,6 @@ dependencies {
     testCompileOnly libs.lombok
     testAnnotationProcessor libs.lombok
 
-    // FK
-    implementation libs.mimer.codec
-
     // Tests
     testImplementation libs.mimer.fixtures
     testImplementation( platform( "org.junit:junit-bom:5.14.3" ) )

@@ -1,6 +1,6 @@
 # README - Mimer klient
 
-- Senast uppdaterad: 2026-09-28
+- Senast uppdaterad: 2026-09-30
 
 ---
 
@@ -29,9 +29,9 @@ Biblioteket är inte:
 ## Krav
 
 Klienten behöver:
-- Ta emot och paketera **Yrkande** objekt i ett **Dataleverans**-meddelande enligt senaste **Codec** version.
+- Ta emot och paketera **Yrkande** objekt i ett **Dataleverans**-meddelande.
 - Skicka det paketerade **Yrkande** objektet till korrekt endpoint i **Mimer**.
-- Ta emot och paketera **Handlaggning** objekt i ett **Dataleverans**-meddelande enligt senaste **Codec** version.
+- Ta emot och paketera **Handlaggning** objekt i ett **Dataleverans**-meddelande.
 - Skicka det paketerade **Handlaggning** objektet till korrekt endpoint i **Mimer**.
 - Hämta processtillstånd från **Mimer** genom:
   - KorrelationsId
@@ -40,7 +40,7 @@ Klienten behöver:
   - byte[] representation av datat exakt hur det är lagrat och ser ut i S3.
   - Lista med byte[] som representarar datat exakt hur det är lagrat och ser ut i S3. 
 
-### Modeller och Codec
+### Modeller
 
 **Modeller**:
 
@@ -48,17 +48,6 @@ Klienten behöver:
 GroupId: se.fk.mimer.models
 ArtifactId: models-v1
 ```
-
-**Codec**:
-
-```gradle
-GroupId: se.fk.mimer.codecs
-ArtifactId: codec-v1
-```
-
-**Codec** och **modellerna** ska alltid använda sig av samma version.
-
-Läs mer om **Codec** och **modeller** i dess [README.md](https://scm.sfa.se/projects/RDL/repos/mimer-datamodels/browse/README.md)
 
 ## Distribution & tillgänglighet
 
@@ -68,6 +57,15 @@ Biblioteket distribueras via Försäkringskassans [Nexus-repository](https://jav
 
 Matrisen nedan visar vilka versioner av klienten som är kompatibel med vilka versioner av modellerna.
 X-axeln representerar Klient version, Y-axeln representerar Modell version.
+
+#### Klient >= 1.0.0
+
+| Modeller / Klient | 1.0.0 |
+|-------------------|-------|
+| 0.6.5             | OK    |
+
+
+#### Klient < 1.0.0
 
 | Modeller / Klient | 0.3.2 | 0.3.3 | 0.3.4 | 0.4.0 | 0.4.1 | 0.4.2 | 0.4.3 | 0.4.4 | 0.4.5 | 0.4.6 | 0.5.0 | 0.6.0 | 0.6.1 | 0.6.2 | 0.6.4 | 0.6.5 | 0.6.6 | 0.6.7 | 0.7.0 | 0.8.0 |
 |-------------------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|
@@ -89,14 +87,14 @@ X-axeln representerar Klient version, Y-axeln representerar Modell version.
 | 0.4.10            | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | OK    | OK    | OK    | OK    | OK    | -     | -     |
 | 0.5.2             | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | OK    | OK    | OK    | OK    | OK    | -     | -     |
 | 0.6.0             |  -    | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | OK    | -     |
-| 0.6.5             |  -    | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | OK    |
+| 0.6.5             |  -    | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | -     | OK    |  
 
 
 ## Installation
 
 GroupId: se.fk.mimer.klient  
 ArtifactId: lib  
-Version: 0.8.0
+Version: 0.1.0
 
 För att använda klientbiblioteket behöver den importeras som en dependency i `build.gradle`.
 
@@ -104,7 +102,7 @@ Exempel för Gradle:
 
 ```java
 dependencies {
-    implementation 'se.fk.mimer.klient:lib:0.8.0'
+    implementation 'se.fk.mimer.klient:lib:0.1.0'
 }
 ```
 

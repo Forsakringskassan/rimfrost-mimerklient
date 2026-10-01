@@ -53,14 +53,8 @@ class MimerFacadeTest
     {
         MockitoAnnotations.openMocks( this );
 
-        when( dataTransformer.toDataLeverans( any(), any(), any() ) )
+        when( dataTransformer.toDataLeverans( any(), any() ) )
                 .thenReturn( DATALEVERANS );
-
-        when( dataTransformer.toHandlaggning( any( Handlaggning.class ) ) )
-                .thenReturn( handlaggning );
-
-        when( dataTransformer.toYrkande( any( Yrkande.class ) ) )
-                .thenReturn( yrkande );
 
         when( dataTransformer.extractRawDataJson( any( byte[].class ) ) )
                 .thenReturn( Fixtures.DUMMY_BODY );
@@ -134,7 +128,7 @@ class MimerFacadeTest
 
         MimerKlientException ex = new MimerKlientException( "BOOM" );
 
-        when( dataTransformer.toDataLeverans( any(), any(), any() ) )
+        when( dataTransformer.toDataLeverans( any(), any() ) )
                 .thenThrow( ex );
 
         assertThrows(
@@ -181,7 +175,7 @@ class MimerFacadeTest
 
         MimerKlientException ex = new MimerKlientException( "BOOM" );
 
-        when( dataTransformer.toDataLeverans( any(), any(), any() ) )
+        when( dataTransformer.toDataLeverans( any(), any() ) )
                 .thenThrow( ex );
 
         assertThrows(
