@@ -2,6 +2,18 @@
 
 Alla ändringar noteras här under:
 
+## 2.0.0
+
+- Datum: 2026-10-27
+- Branch: `feature/DST-595-uppdatera-mimerklienten`
+
+**Änringar**
+- Ersatt gamla interna flödet med V2. Största ändringen är att vi helt enkelt tar emot och sparar leveransen så länge det är en JSON.
+
+**Nytt**
+- Nya DTOer för information ut från klienten.
+- Ny endpoint för Underlag, tar emot en JSON som valideras att den är korrekt formaterad och sedan skickas till Mimer för att sparas.
+
 ## 1.0.0
 
 - Datum: 2026-09-30

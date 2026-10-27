@@ -1,15 +1,21 @@
 package se.fk.rdl.mimerklient.rest.client;
 
-import se.fk.mimer.datamodel.dto.Dataleverans;
+import se.fk.mimer.model.KonsumentMetadata;
+import se.fk.mimer.model.ProducentMetadata;
+import se.fk.mimer.model.dto.QueryParametrar;
 import se.fk.rdl.mimerklient.rest.common.Parameters;
-import se.fk.rdl.mimerklient.rest.dto.DataleveransRespons;
+import se.fk.rdl.mimerklient.rest.dto.CreateDataleveransV2Request;
+import se.fk.rdl.mimerklient.rest.dto.DataleveransV2Details;
+import se.fk.rdl.mimerklient.rest.dto.GetDataleveransV2Response;
+import se.fk.rdl.mimerklient.rest.dto.ListaDataleveranserV2Response;
 import se.fk.rdl.mimerklient.rest.serialization.HttpMapper;
 import se.fk.rdl.mimerklient.rest.transport.HttpTransport;
 import se.fk.rdl.mimerklient.rest.transport.RawHttpRequest;
 import se.fk.rdl.mimerklient.rest.transport.RawHttpResponse;
+import se.fk.rdl.mimerklient.utils.HttpHelper;
+import se.fk.rdl.mimerklient.utils.JsonValidator;
 
 import java.net.URI;
-import java.util.List;
 import java.util.Map;
 
 public class SlussenHttpClient implements SlussenClient
@@ -17,130 +23,94 @@ public class SlussenHttpClient implements SlussenClient
 
     private final HttpTransport httpTransport;
     private final HttpMapper mapper;
-    private final URI baseURI;
+    private final HttpHelper helper;
 
     public SlussenHttpClient( HttpTransport httpTransport, HttpMapper mapper, URI baseURI )
     {
         this.httpTransport = httpTransport;
         this.mapper = mapper;
-        this.baseURI = baseURI.normalize();
+        this.helper = new HttpHelper( baseURI.normalize() );
     }
 
     @Override
-    public DataleveransRespons processYrkandeDataleverans( String avsandare, String breadcrumbId, String kortNummer,
-                                                           Dataleverans dataLeverans )
+    public GetDataleveransV2Response hamtaDataleveranserMedId( KonsumentMetadata metadata, String id )
     {
-        String json = mapper.toJson( dataLeverans );
-
-        RawHttpRequest request = new RawHttpRequest(
-                "POST",
-                buildURI( "yrkanden" ),
-                Map.of(
-                        "Content-Type", "application/ld+json",
-                        Parameters.Headers.AVSANDARE, avsandare,
-                        Parameters.Headers.KORTNR, kortNummer,
-                        Parameters.Headers.BREADCRUMB, breadcrumbId
-                ),
-                json
-        );
-
-        RawHttpResponse response = httpTransport.send( request );
-        if( !response.isSuccessful() )
+        URI path = helper.buildURI( id );
+        RawHttpResponse response = sendGetToHttp( metadata, path );
+        if( response.isSuccessful() )
+        {
+            return mapper.toDataleveransV2Respons( response.body() );
+        }
+        else
         {
             throw mapper.mapHttpProblem( response );
         }
-
-        return mapper.toDataleveransRespons( response.body() );
     }
 
     @Override
-    public DataleveransRespons processHandlaggningDataleverans( String avsandare, String breadcrumbId,
-                                                                String kortNummer,
-                                                                Dataleverans dataLeverans )
+    public ListaDataleveranserV2Response listaDataleveranser( KonsumentMetadata metadata, QueryParametrar queryParameters )
     {
-        String json = mapper.toJson( dataLeverans );
-
-        RawHttpRequest request = new RawHttpRequest(
-                "POST",
-                buildURI( "handlaggningar" ),
-                Map.of(
-                        "Content-Type", "application/ld+json",
-                        Parameters.Headers.AVSANDARE, avsandare,
-                        Parameters.Headers.KORTNR, kortNummer,
-                        Parameters.Headers.BREADCRUMB, breadcrumbId
-                ),
-                json
-        );
-
-        RawHttpResponse response = httpTransport.send( request );
-        if( !response.isSuccessful() )
+        URI path = URI.create( helper.buildURI( "" ).toString() + queryParameters.toQueryString() );
+        RawHttpResponse response = sendGetToHttp( metadata, path);
+        if( response.isSuccessful() )
+        {
+            return mapper.toDataleveransV2ListResponse( response.body() );
+        }
+        else
         {
             throw mapper.mapHttpProblem( response );
         }
-
-        return mapper.toDataleveransRespons( response.body() );
     }
 
     @Override
-    public List<byte[]> getDataleveransByKorrelationId( String avsandare, String kortNummer, String breadcrumbId,
-                                                        String konsument, String korrelationsId )
+    public DataleveransV2Details sparaDataleverans( ProducentMetadata metadata, CreateDataleveransV2Request delivery )
+    {
+        URI path = helper.buildURI( "" );
+        RawHttpResponse response = sendPostToHttp( metadata, path, delivery );
+
+        if( response.isSuccessful() )
+        {
+            return mapper.toDataleveransV2Details( response.body() );
+        }
+        else
+        {
+            throw mapper.mapHttpProblem( response );
+        }
+    }
+
+    private RawHttpResponse sendGetToHttp( KonsumentMetadata metadata, URI path )
     {
         RawHttpRequest request = new RawHttpRequest(
                 "GET",
-                buildURI( "korrelationsid/" + korrelationsId ),
+                path,
                 Map.of(
-                        "Content-Type", "application/ld+json",
-                        Parameters.Headers.AVSANDARE, avsandare,
-                        Parameters.Headers.KORTNR, kortNummer,
-                        Parameters.Headers.BREADCRUMB, breadcrumbId,
-                        Parameters.Headers.KONSUMENT, konsument
+                        "Content-Type",
+                        "application/json",
+                        Parameters.Headers.AVSANDARE, metadata.getAvsandare(),
+                        Parameters.Headers.KORTNR, metadata.getKortnr(),
+                        Parameters.Headers.BREADCRUMB, metadata.getBreadcrumbId().toString(),
+                        Parameters.Headers.KONSUMENT, metadata.getKonsument()
                 ),
-                null
-        );
+                null );
 
-        RawHttpResponse response = httpTransport.send( request );
-        if( !response.isSuccessful() )
-        {
-            throw mapper.mapHttpProblem( response );
-        }
-
-        return mapper.toListWithBytes( response.body() );
+        return httpTransport.send( request );
     }
 
-    @Override
-    public byte[] getDataDeliveryFromS3( String avsandare, String kortNummer, String breadcrumbId, String konsument,
-                                         String uuid )
+    private RawHttpResponse sendPostToHttp( ProducentMetadata metadata, URI path, CreateDataleveransV2Request delivery)
     {
+        String json = JsonValidator.toJson( delivery );
         RawHttpRequest request = new RawHttpRequest(
-                "GET",
-                buildURI( uuid ),
+                "POST",
+                path,
                 Map.of(
-                        "Content-Type", "application/ld+json",
-                        Parameters.Headers.AVSANDARE, avsandare,
-                        Parameters.Headers.KORTNR, kortNummer,
-                        Parameters.Headers.BREADCRUMB, breadcrumbId,
-                        Parameters.Headers.KONSUMENT, konsument
+                        "Content-Type",
+                        "application/json",
+                        Parameters.Headers.AVSANDARE, metadata.getAvsandare(),
+                        Parameters.Headers.KORTNR, metadata.getKortnr(),
+                        Parameters.Headers.BREADCRUMB, metadata.getBreadcrumbId().toString()
                 ),
-                null
+                json
         );
-
-        RawHttpResponse response = httpTransport.send( request );
-        if( !response.isSuccessful() )
-        {
-            throw mapper.mapHttpProblem( response );
-        }
-
-        return mapper.toBytes( response.body() );
-    }
-
-    /**
-     * Builds a URI containing baseURI + ROOT-PATH + Path
-     *
-     * @param path endpoint path. Must not start with a '/'
-     * @return A new URI containing the full endpoint path
-     */
-    private URI buildURI( String path )
-    {
-        return baseURI.resolve( "dataleveranser/v1/" + path );
+        return httpTransport.send( request );
     }
 }

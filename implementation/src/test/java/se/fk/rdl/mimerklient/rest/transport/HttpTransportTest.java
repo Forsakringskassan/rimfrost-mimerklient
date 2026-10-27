@@ -80,7 +80,6 @@ public class HttpTransportTest
                 () -> httpTransport.send(
                         new RawHttpRequest( METHOD, URI, HEADERS, BODY )
                 )
-
         );
 
         verify( httpClient ).send( any(), any() );

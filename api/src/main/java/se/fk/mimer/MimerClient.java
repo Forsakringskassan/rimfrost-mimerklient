@@ -4,69 +4,89 @@ import se.fk.mimer.datamodel.handlaggning.Handlaggning;
 import se.fk.mimer.datamodel.yrkande.Yrkande;
 import se.fk.mimer.model.KonsumentMetadata;
 import se.fk.mimer.model.ProducentMetadata;
-
-import java.util.List;
-import java.util.UUID;
+import se.fk.mimer.model.dto.GetLeveransRespons;
+import se.fk.mimer.model.dto.LeveransDetaljer;
+import se.fk.mimer.model.dto.ListaLeveransRespons;
+import se.fk.mimer.model.dto.QueryParametrar;
 
 public interface MimerClient
 {
     /**
      * sparaYrkande tar emot ett Yrkande (som kan vara utökat), skickar och sparar leveransen i Mimer samt retunerar
-     * ett UUID
-     * som identifierar data.
+     * metadata om leveransen som svar.
      * <p>
-     * <p>
-     * Vid lyckat anrop retuneras ett UUID och inget exception kastas. Mimer tar nu hand om leveransen och ser till
-     * att spara och tillgängliggöra datat.
-     *
-     * <p>
-     *
-     * @param extendedYrkande Utökat Yrkande objekt
-     * @param metadata        Metadata kring leveransen
-     * @return Ett genererat ID för dataleveransen
+     * @param yrkande Yrkande eller utökat yrkande
+     * @param metadata Metadata kring leveransen
+     * @return {@code LeveransDetaljer}
      */
-    <Y extends Yrkande> UUID sparaYrkande( Y extendedYrkande, ProducentMetadata metadata );
-
+    <Y extends Yrkande> LeveransDetaljer sparaYrkande( Y  yrkande, ProducentMetadata metadata );
 
     /**
-     * sparaHandlaggning tar emot en Handlaggning (som kan vara utökat), skickar och sparar leveransen i Mimer samt
-     * retunerar ett UUID
-     * som identifierar data.
+     * sparaHandlaggning tar emot en Handlaggning (som kan vara utökat), skickar och sparar leveransen i Mimer samt retunerar
+     * metadata om leveransen som svar.
      * <p>
-     * <p>
-     * Vid lyckat anrop retuneras ett UUID och inget exception kastas. Mimer tar nu hand om leveransen och ser till
-     * att spara och tillgängliggöra datat.
-     *
-     * <p>
-     *
-     * @param extendedHandlaggning Utökat Yrkande objekt
-     * @param metadata             Metadata kring leveransen
-     * @return Ett genererat ID för dataleveransen
+     * @param handlaggning Handlaggning eller utökad handlaggning
+     * @param metadata Metadata kring leveransen
+     * @return {@code LeveransDetaljer}
      */
-    <H extends Handlaggning> UUID sparaHandlaggning( H extendedHandlaggning, ProducentMetadata metadata );
+    <H extends Handlaggning> LeveransDetaljer sparaHandlaggning( H handlaggning, ProducentMetadata metadata );
 
     /**
-     * hamtaLeveransByKorrelationsId tar emot ett korrelationsId och retunerar en lista med dataobjekt som
-     * korrelerar
-     * med det angivna ID't.
-     * Om inga objekt hittas retuneras en tom lista.
+     * sparaUnderlag tar emot en JSON av ett Underlag, skickar och sparar leveransen i Mimer samt retunerar
+     * metadata om leveransen som svar.
      * <p>
-     *
-     * @param korrelationsId Korrelations ID't för leveransen som ska hämtas
-     * @param metadata       Metadata för anropet
-     * @return Den specificerade dataleveransen som en JSON (på strängformat)
+     * Mimer tar nu hand om leveransen och ser till att spara och tillgängliggöra datat.
+     * <p>
+     * @param underlag JSON av ett Underlag objekt
+     * @param metadata Metadata kring leveransen
+     * @return {@code LeveransDetaljer}
      */
-    List<String> hamtaLeveransByKorrelationsId( String korrelationsId, KonsumentMetadata metadata );
+    LeveransDetaljer sparaUnderlag( String underlag, ProducentMetadata metadata );
 
     /**
-     * hamtaLeveransByUuid tar emot ett UUID och retunerar en lista med dataobjekt som korrelerar med det angivna
-     * ID't.
-     * Om inga objekt hittas retuneras en tom lista.
+     * sparaUnderlag tar emot en JSON av ett Underlag, skickar och sparar leveransen i Mimer samt retunerar
+     * metadata om leveransen som svar.
      * <p>
-     *
-     * @param uuid     ID't på leveransen som ska hämtas
-     * @param metadata Metadata för anropet
-     * @return Den specificerade dataleveransen som en JSON (på strängformat)
+     * Mimer tar nu hand om leveransen och ser till att spara och tillgängliggöra datat.
+     * <p>
+     * @param underlag JSON av ett Underlag objekt
+     * @param metadata Metadata kring leveransen
+     * @param s3prefix Path för var i S3 leveransen ska sparas
+     * @return {@code LeveransDetaljer}
      */
-    String hamtaLeveransByUuid( UUID uuid, KonsumentMetadata metadata );
+    LeveransDetaljer sparaUnderlag( String underlag, ProducentMetadata metadata, String s3prefix );
+
+    /**
+     * listaLeveranser är en samlad endpoint för att hämta en lista av alla leveranser som uppfyller query-parametrarna.
+     * <p>
+     * Svaret innehåller information kring just de leveranser, t.ex. när leveransen togs emot,
+     * storleken av leveransen, korrelations id, objektnyckel och URL.
+     * <p>
+     * URLen är det fältet som är mest av intresse då denna pekar på var man hittar det faktiska objektet.
+     * <p>
+     * @param queryParams Ett QueryParametrar-objekt. Använd t.ex. .create().korrelationsId( DITT_KORRELATIONS_ID ) för att lägga till endast de parametrar som du önskar filtrera med.
+     * @return {@code ListsaLeveransRespons}
+     */
+    ListaLeveransRespons listaLeveranser( KonsumentMetadata metadata, QueryParametrar queryParams );
+
+    /**
+     * listaLeveranser är en samlad endpoint för att hämta en lista av alla leveranser som uppfyller query-parametrarna.
+     * <p>
+     * Svaret innehåller information kring just de leveranser, t.ex. när leveransen togs emot,
+     * storleken av leveransen, korrelations id, objektnyckel och URL.
+     * <p>
+     * URLen är det fältet som är mest av intresse då denna pekar på var man hittar det faktiska objektet.
+     * <p>
+     * @return {@code ListsaLeveransRespons}
+     */
+    ListaLeveransRespons listaLeveranser( KonsumentMetadata metadata );
+
+    /**
+     * hamtaLeveranser hämtar ut objektet med den ID som skickas med i Path.
+     * Svaret innehåller information om objektet och dess leverans. Objektet hittas i fältet 'data' som JSON.
+     * <p>
+     * @param id String, UUID av objektet som ska hämtas.
+     * @return {@code GetLeveransRespons}
+     */
+    GetLeveransRespons hamtaLeverans( KonsumentMetadata metadata, String id );
 }

@@ -163,5 +163,4 @@ class MetadataTest
         );
         assertTrue( ex.getMessage().contains( "breadcrumbId" ) );
     }
-
 }

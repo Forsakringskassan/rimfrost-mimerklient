@@ -8,7 +8,6 @@ import se.fk.rdl.mimerklient.factory.DataTransformerFactory;
 import se.fk.rdl.mimerklient.rest.client.SlussenHttpClient;
 import se.fk.rdl.mimerklient.rest.serialization.HttpMapper;
 import se.fk.rdl.mimerklient.rest.transport.HttpTransport;
-import se.fk.rdl.mimerklient.utils.DataTransformer;
 
 import java.net.http.HttpClient;
 
@@ -19,6 +18,14 @@ public class DefaultMimerClientProvider implements MimerClientProvider
     @Override
     public MimerClient create( MimerClientConfig cfg )
     {
+        return new MimerFacade(
+                createSlussenHttpClient( cfg ),
+                DataTransformerFactory.defaultTransformer()
+        );
+    }
+
+    private SlussenHttpClient createSlussenHttpClient( MimerClientConfig cfg )
+    {
         requireNonNull( cfg, "cfg must not be null" );
 
         HttpClient httpClient = HttpClient.newBuilder()
@@ -28,14 +35,10 @@ public class DefaultMimerClientProvider implements MimerClientProvider
         HttpTransport httpTransport = new HttpTransport( httpClient, cfg.getReadTimeout() );
         HttpMapper httpMapper = new HttpMapper();
 
-        SlussenHttpClient slussenHttpClient = new SlussenHttpClient(
+        return new SlussenHttpClient(
                 httpTransport,
                 httpMapper,
                 cfg.getBaseUri()
         );
-
-        DataTransformer dataTransformer = DataTransformerFactory.defaultTransformer();
-
-        return new MimerFacade( slussenHttpClient, dataTransformer );
     }
 }

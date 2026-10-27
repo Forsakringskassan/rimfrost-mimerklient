@@ -18,7 +18,9 @@ public final class ObjectMapperFactory
                 .registerModule( new JavaTimeModule() )
                 .registerModule( new Jdk8Module() )
                 .enable( DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY )
-                .configure( SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false )
-                .disable( DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES );
+                .disable( DeserializationFeature.ADJUST_DATES_TO_CONTEXT_TIME_ZONE )
+                .disable( DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES )
+                .disable( SerializationFeature.WRITE_DATES_WITH_CONTEXT_TIME_ZONE)
+                .disable( SerializationFeature.WRITE_DATES_AS_TIMESTAMPS );
     }
 }

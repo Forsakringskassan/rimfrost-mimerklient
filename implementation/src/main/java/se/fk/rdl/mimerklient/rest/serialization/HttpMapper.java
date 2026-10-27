@@ -1,17 +1,15 @@
 package se.fk.rdl.mimerklient.rest.serialization;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import se.fk.mimer.exceptions.MimerKlientException;
 import se.fk.rdl.mimerklient.factory.ObjectMapperFactory;
-import se.fk.rdl.mimerklient.rest.dto.DataleveransRespons;
+import se.fk.rdl.mimerklient.rest.dto.DataleveransV2Details;
+import se.fk.rdl.mimerklient.rest.dto.GetDataleveransV2Response;
 import se.fk.rdl.mimerklient.rest.dto.HttpProblem;
+import se.fk.rdl.mimerklient.rest.dto.ListaDataleveranserV2Response;
 import se.fk.rdl.mimerklient.rest.transport.RawHttpResponse;
 import se.fk.rdl.mimerklient.utils.ErrorMessages;
-
-import java.nio.charset.StandardCharsets;
-import java.util.List;
 
 import static se.fk.rdl.mimerklient.utils.ErrorMessages.DATALEVERANS_RESPONSE_INVALID_ERROR;
 import static se.fk.rdl.mimerklient.utils.ErrorMessages.DATALEVERANS_RESPONSE_PARSE_ERROR;
@@ -23,56 +21,45 @@ public class HttpMapper
     public HttpMapper()
     {
     }
-
-    public String toJson( Object data )
+    public GetDataleveransV2Response toDataleveransV2Respons( String data )
     {
         try
         {
-            return objectMapper.writeValueAsString( data );
-        }
-        catch( JsonProcessingException e )
-        {
-            throw new MimerKlientException( "Misslyckades att parsa data till json: ", e );
-        }
-    }
-
-    public DataleveransRespons toDataleveransRespons( String data )
-    {
-        try
-        {
-            DataleveransRespons dataleveransRespons = objectMapper.readValue( data, DataleveransRespons.class );
-            if( !dataleveransRespons.isValid() )
+            GetDataleveransV2Response respons = objectMapper.readValue( data, GetDataleveransV2Response.class );
+            if( !respons.isValid() )
             {
                 throw new MimerKlientException( DATALEVERANS_RESPONSE_INVALID_ERROR );
             }
-            return dataleveransRespons;
+            return respons;
         }
         catch( JsonProcessingException e )
         {
-            throw new MimerKlientException( DATALEVERANS_RESPONSE_PARSE_ERROR, e );
+            throw new MimerKlientException( DATALEVERANS_RESPONSE_PARSE_ERROR + e.getMessage(), e );
         }
     }
 
-    public List<byte[]> toListWithBytes( String data )
+    public ListaDataleveranserV2Response toDataleveransV2ListResponse( String data )
     {
         try
         {
-            return objectMapper.readValue(
-                    data,
-                    new TypeReference<List<byte[]>>()
-                    {
-                    }
-            );
+            return objectMapper.readValue( data, ListaDataleveranserV2Response.class );
         }
         catch( JsonProcessingException e )
         {
-            throw new MimerKlientException( DATALEVERANS_RESPONSE_PARSE_ERROR, e );
+            throw new MimerKlientException( DATALEVERANS_RESPONSE_PARSE_ERROR + e.getMessage(), e );
         }
     }
 
-    public byte[] toBytes( String data )
+    public DataleveransV2Details toDataleveransV2Details( String data )
     {
-        return data.getBytes( StandardCharsets.UTF_8 );
+        try
+        {
+            return objectMapper.readValue( data, DataleveransV2Details.class );
+        }
+        catch( JsonProcessingException e )
+        {
+            throw new MimerKlientException( DATALEVERANS_RESPONSE_PARSE_ERROR + e.getMessage(), e );
+        }
     }
 
     public MimerKlientException mapHttpProblem( RawHttpResponse response )

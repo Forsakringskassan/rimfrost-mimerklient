@@ -8,27 +8,30 @@ import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
-import se.fk.mimer.datamodel.dto.Dataleverans;
 import se.fk.mimer.datamodel.handlaggning.Handlaggning;
 import se.fk.mimer.datamodel.yrkande.Yrkande;
 import se.fk.mimer.exceptions.MimerKlientException;
 import se.fk.mimer.model.KonsumentMetadata;
 import se.fk.mimer.model.ProducentMetadata;
+import se.fk.mimer.model.dto.GetLeveransRespons;
+import se.fk.mimer.model.dto.LeveransDetaljer;
+import se.fk.mimer.model.dto.ListaLeveransRespons;
+import se.fk.mimer.model.dto.QueryParametrar;
 import se.fk.rdl.mimerklient.fixtures.Fixtures;
 import se.fk.rdl.mimerklient.rest.client.SlussenHttpClient;
+import se.fk.rdl.mimerklient.rest.dto.CreateDataleveransV2Request;
+import se.fk.rdl.mimerklient.rest.dto.DataleveransV2Details;
+import se.fk.rdl.mimerklient.rest.dto.GetDataleveransV2Response;
+import se.fk.rdl.mimerklient.rest.dto.ListaDataleveranserV2Response;
 import se.fk.rdl.mimerklient.utils.DataTransformer;
-
-import java.util.List;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static se.fk.rdl.mimerklient.fixtures.Fixtures.DUMMY_DATA;
 import static se.fk.rdl.mimerklient.fixtures.Fixtures.DUMMY_UUID;
 import static se.fk.rdl.mimerklient.fixtures.Fixtures.KORRELATIONS_ID;
 
@@ -42,64 +45,67 @@ class MimerFacadeTest
     @Mock
     private static DataTransformer dataTransformer;
 
-    private static final ProducentMetadata producentMetadata = Fixtures.createProducentmetadata();
+    private static final CreateDataleveransV2Request request = Fixtures.createRequest();
+    private static final GetDataleveransV2Response leveransResponse = Fixtures.createGetResponse();
+    private static final GetLeveransRespons leveransRespons = Fixtures.createGetLeveransRespons();
+    private static final ListaDataleveranserV2Response listaResponse = Fixtures.createListResponse();
+    private static final ListaLeveransRespons listaRespons = Fixtures.createListaLeveransRespons();
+    private static final DataleveransV2Details details = Fixtures.createDetails();
+    private static final LeveransDetaljer detaljer = Fixtures.createLeveransDetaljer();
+    private static final ProducentMetadata producentMetadata = Fixtures.createProducentMetadata();
     private static final KonsumentMetadata konsumentMetadata = Fixtures.createKonsumentMetadata();
     private static final Yrkande yrkande = Fixtures.createYrkande();
     private static final Handlaggning handlaggning = Fixtures.createHandlaggning();
-    private static final Dataleverans DATALEVERANS = Fixtures.createDataleverans();
+
+    private static final String INTE_OK_JSON = """
+    { jagärinte: "OK JSON", [] }}
+    """;
+    private static final String PREFIX = "test/prefix";
 
     @BeforeEach
     void setUp()
     {
         MockitoAnnotations.openMocks( this );
 
-        when( dataTransformer.toDataLeverans( any(), any() ) )
-                .thenReturn( DATALEVERANS );
+        when( dataTransformer.toDataleveransV2Request( any(), any(), any() ) )
+                .thenReturn( request );
 
-        when( dataTransformer.extractRawDataJson( any( byte[].class ) ) )
-                .thenReturn( Fixtures.DUMMY_BODY );
+        when( dataTransformer.toLeveransDetaljer( any() ) )
+                .thenReturn( detaljer );
 
-        when( dataTransformer.convertToListWithRawDataJson( anyList( ) ) )
-                .thenReturn( Fixtures.LIST_WITH_DUMMY_BODY );
+        when( dataTransformer.toLeveransRespons( any() ) )
+                .thenReturn( leveransRespons );
 
-        when( slussenHttpClient.processYrkandeDataleverans( anyString(), anyString(), anyString(), any() ) )
-                .thenReturn(
-                        Fixtures.createDataleveransRespons()
-                );
+        when( dataTransformer.toListaLeveransRespons( any() ) )
+                .thenReturn( listaRespons );
 
-        when( slussenHttpClient.processHandlaggningDataleverans( anyString(), anyString(), anyString(), any() ) )
-                .thenReturn(
-                        Fixtures.createDataleveransRespons()
-                );
+        when( slussenHttpClient.hamtaDataleveranserMedId( any(), any() ) )
+                .thenReturn( leveransResponse );
 
-        when( slussenHttpClient.getDataleveransByKorrelationId( any(), any(), any(), any(), any() ) )
-                .thenReturn(
-                        Fixtures.LIST_WITH_DUMMY_BODY_AS_BYTES
+        when( slussenHttpClient.listaDataleveranser( any(), any() ) )
+                .thenReturn( listaResponse );
 
-                );
-        when( slussenHttpClient.getDataDeliveryFromS3( any(), any(), any(), any(), any() ) )
-                .thenReturn(
-                        Fixtures.DUMMY_BODY_AS_BYTES
-                );
+        when( slussenHttpClient.sparaDataleverans( any(), any() ) )
+                .thenReturn( details );
+
     }
 
     @Test
     void clientIsNotNull()
     {
-        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer);
         assertNotNull( facade );
     }
 
     /* === sparaYrkande() ===*/
-
     @Test
     void sparaYrkande_successful()
     {
         MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
 
-        UUID result = facade.sparaYrkande( yrkande, producentMetadata );
-        verify( slussenHttpClient ).processYrkandeDataleverans( any(), any(), any(), any() );
-        assertEquals( DUMMY_UUID, result );
+        LeveransDetaljer result = facade.sparaYrkande( yrkande, producentMetadata );
+        verify( slussenHttpClient ).sparaDataleverans( any(), any() );
+        assertEquals( detaljer, result );
     }
 
     @Test
@@ -109,7 +115,7 @@ class MimerFacadeTest
 
         MimerKlientException slussenError = new MimerKlientException( "BOOM" );
 
-        when( slussenHttpClient.processYrkandeDataleverans( any(), any(), any(), any() ) )
+        when( slussenHttpClient.sparaDataleverans( any(), any() ) )
                 .thenThrow( slussenError );
 
         MimerKlientException thrown = assertThrows(
@@ -117,7 +123,7 @@ class MimerFacadeTest
                 () -> facade.sparaYrkande( yrkande, producentMetadata )
         );
 
-        verify( slussenHttpClient ).processYrkandeDataleverans( any(), any(), any(), any() );
+        verify( slussenHttpClient ).sparaDataleverans( any(), any() );
         assertEquals( slussenError, thrown );
     }
 
@@ -128,7 +134,7 @@ class MimerFacadeTest
 
         MimerKlientException ex = new MimerKlientException( "BOOM" );
 
-        when( dataTransformer.toDataLeverans( any(), any() ) )
+        when( dataTransformer.toDataleveransV2Request( any(), any(), any() ) )
                 .thenThrow( ex );
 
         assertThrows(
@@ -144,9 +150,9 @@ class MimerFacadeTest
     {
         MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
 
-        UUID result = facade.sparaHandlaggning( handlaggning, producentMetadata );
-        verify( slussenHttpClient ).processHandlaggningDataleverans( any(), any(), any(), any() );
-        assertEquals( DUMMY_UUID, result );
+        LeveransDetaljer result = facade.sparaHandlaggning( handlaggning, producentMetadata );
+        verify( slussenHttpClient ).sparaDataleverans( any(), any() );
+        assertEquals( detaljer, result );
     }
 
     @Test
@@ -156,7 +162,7 @@ class MimerFacadeTest
 
         MimerKlientException slussenError = new MimerKlientException( "BOOM" );
 
-        when( slussenHttpClient.processHandlaggningDataleverans( any(), any(), any(), any() ) )
+        when( slussenHttpClient.sparaDataleverans( any(), any() ) )
                 .thenThrow( slussenError );
 
         MimerKlientException thrown = assertThrows(
@@ -164,7 +170,7 @@ class MimerFacadeTest
                 () -> facade.sparaHandlaggning( handlaggning, producentMetadata )
         );
 
-        verify( slussenHttpClient ).processHandlaggningDataleverans( any(), any(), any(), any() );
+        verify( slussenHttpClient ).sparaDataleverans( any(), any() );
         assertEquals( slussenError, thrown );
     }
 
@@ -175,7 +181,7 @@ class MimerFacadeTest
 
         MimerKlientException ex = new MimerKlientException( "BOOM" );
 
-        when( dataTransformer.toDataLeverans( any(), any() ) )
+        when( dataTransformer.toDataleveransV2Request( any(), any(), any() ) )
                 .thenThrow( ex );
 
         assertThrows(
@@ -184,52 +190,124 @@ class MimerFacadeTest
         );
     }
 
-    /* === hamtaLeveransByKorrelationsId() ===*/
-
+    /* === sparaUnderlag() ===*/
 
     @Test
-    void hamtaLeveransByKorrelationsId_successful()
+    void sparaUnderlagNoPrefix_successful()
     {
         MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
 
-        List<String> result = facade.hamtaLeveransByKorrelationsId( KORRELATIONS_ID, konsumentMetadata );
-        verify( slussenHttpClient ).getDataleveransByKorrelationId( any(), any(), any(), any(), any() );
-        assertEquals( 3, result.size() );
-        assertEquals( Fixtures.DUMMY_BODY, result.get( 0 ) );
-        assertEquals( Fixtures.DUMMY_BODY, result.get( 1 ) );
-        assertEquals( Fixtures.DUMMY_BODY, result.get( 2 ) );
+        LeveransDetaljer result = facade.sparaUnderlag( DUMMY_DATA, producentMetadata );
+        verify( slussenHttpClient ).sparaDataleverans( any(), any() );
+        assertEquals( detaljer, result );
     }
 
     @Test
-    void hamtaLeveransByKorrelationsId_serverError()
+    void sparaUnderlagWithPrefix_successful()
+    {
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
+
+        LeveransDetaljer result = facade.sparaUnderlag( DUMMY_DATA, producentMetadata, PREFIX );
+        verify( slussenHttpClient ).sparaDataleverans( any(), any() );
+        assertEquals( detaljer, result );
+    }
+
+    @Test
+    void sparaUnderlag_serverError()
+    {
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
+
+        MimerKlientException slussenError = new MimerKlientException( "BOOM" );
+
+        when( slussenHttpClient.sparaDataleverans( any(), any() ) )
+                .thenThrow( slussenError );
+
+        MimerKlientException thrown = assertThrows(
+                MimerKlientException.class,
+                () -> facade.sparaUnderlag( DUMMY_DATA, producentMetadata, PREFIX )
+        );
+
+        verify( slussenHttpClient ).sparaDataleverans( any(), any() );
+        assertEquals( slussenError, thrown );
+    }
+
+    @Test
+    void sparaUnderlag_invalidJsonThrows()
+    {
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
+
+        assertThrows(
+                MimerKlientException.class,
+                () -> facade.sparaUnderlag( INTE_OK_JSON, producentMetadata )
+        );
+    }
+
+    @Test
+    void sparaUnderlag_transformerError()
+    {
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
+
+        MimerKlientException ex = new MimerKlientException( "BOOM" );
+
+        when( dataTransformer.toDataleveransV2Request( any(), any(), any() ) )
+                .thenThrow( ex );
+
+        assertThrows(
+                MimerKlientException.class,
+                () -> facade.sparaUnderlag( DUMMY_DATA, producentMetadata )
+        );
+    }
+
+    /* === Getters ===*/
+
+    @Test
+    void listaLeveranserNoParams_successful()
+    {
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
+
+        ListaLeveransRespons result = facade.listaLeveranser( konsumentMetadata );
+        verify( slussenHttpClient ).listaDataleveranser( any(), any() );
+        assertEquals( listaRespons, result );
+    }
+    @Test
+    void listaLeveranserWithParams_successful()
+    {
+        MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
+
+        ListaLeveransRespons result = facade.listaLeveranser( konsumentMetadata, QueryParametrar.create().korrelationsId( KORRELATIONS_ID ) );
+        verify( slussenHttpClient ).listaDataleveranser( any(), any() );
+        assertEquals( listaRespons, result );
+    }
+
+    @Test
+    void listaLeveranser_serverError()
     {
         MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
 
         MimerKlientException serverError = new MimerKlientException( "BOOM" );
 
-        when( slussenHttpClient.getDataleveransByKorrelationId( any(), any(), any(), any(), any() ) )
+        when( slussenHttpClient.listaDataleveranser( any(), any() ) )
                 .thenThrow( serverError );
 
         MimerKlientException thrown = assertThrows(
                 MimerKlientException.class,
-                () -> facade.hamtaLeveransByKorrelationsId( KORRELATIONS_ID, konsumentMetadata )
+                () -> facade.listaLeveranser( konsumentMetadata, QueryParametrar.create().korrelationsId( KORRELATIONS_ID ) )
         );
 
-        verify( slussenHttpClient ).getDataleveransByKorrelationId( any(), any(), any(), any(), any() );
+        verify( slussenHttpClient ).listaDataleveranser( any(), any() );
         assertEquals( serverError, thrown );
     }
 
-    /* === hamtaLeveransByUuid() ===*/
-
+    /* === hamtaDataleveransMedId() ===*/
 
     @Test
-    void hamtaLeveransByUuid_successful()
+    void hamtaLeveransMedId_successful()
     {
         MimerFacade facade = new MimerFacade( slussenHttpClient, dataTransformer );
 
-        String result = facade.hamtaLeveransByUuid( DUMMY_UUID, konsumentMetadata );
-        verify( slussenHttpClient ).getDataDeliveryFromS3( any(), any(), any(), any(), any() );
-        assertEquals( Fixtures.DUMMY_BODY, result );
+        GetLeveransRespons result = facade.hamtaLeverans( konsumentMetadata, DUMMY_UUID.toString() );
+        verify( slussenHttpClient ).hamtaDataleveranserMedId( any(), any() );
+        assertEquals( leveransRespons, result );
     }
 
     @Test
@@ -239,15 +317,15 @@ class MimerFacadeTest
 
         MimerKlientException serverError = new MimerKlientException( "BOOM" );
 
-        when( slussenHttpClient.getDataDeliveryFromS3( any(), any(), any(), any(), any() ) )
+        when( slussenHttpClient.hamtaDataleveranserMedId( any(), any() ) )
                 .thenThrow( serverError );
 
         MimerKlientException thrown = assertThrows(
                 MimerKlientException.class,
-                () -> facade.hamtaLeveransByUuid( DUMMY_UUID, konsumentMetadata )
+                () -> facade.hamtaLeverans( konsumentMetadata, DUMMY_UUID.toString() )
         );
 
-        verify( slussenHttpClient ).getDataDeliveryFromS3( any(), any(), any(), any(), any() );
+        verify( slussenHttpClient ).hamtaDataleveranserMedId( any(), any() );
         assertEquals( serverError, thrown );
     }
 }

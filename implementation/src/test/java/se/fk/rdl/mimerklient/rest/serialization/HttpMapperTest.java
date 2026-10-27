@@ -1,20 +1,21 @@
 package se.fk.rdl.mimerklient.rest.serialization;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import se.fk.mimer.datamodel.yrkande.Yrkande;
 import se.fk.mimer.exceptions.MimerKlientException;
+import se.fk.rdl.mimerklient.factory.ObjectMapperFactory;
 import se.fk.rdl.mimerklient.fixtures.Fixtures;
 import se.fk.rdl.mimerklient.rest.dto.DataleveransRespons;
+import se.fk.rdl.mimerklient.rest.dto.DataleveransV2Details;
+import se.fk.rdl.mimerklient.rest.dto.DataleveransV2Metadata;
+import se.fk.rdl.mimerklient.rest.dto.GetDataleveransV2Response;
 import se.fk.rdl.mimerklient.rest.dto.HttpProblem;
+import se.fk.rdl.mimerklient.rest.dto.ListaDataleveranserV2Response;
 import se.fk.rdl.mimerklient.rest.transport.RawHttpResponse;
 import se.fk.rdl.mimerklient.utils.ErrorMessages;
-import se.fk.rdl.mimerklient.utils.TestUtils;
+import se.fk.rdl.mimerklient.utils.JsonValidator;
 
-import java.nio.charset.StandardCharsets;
-import java.util.Base64;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -27,8 +28,7 @@ public class HttpMapperTest
 {
 
     HttpMapper httpMapper = new HttpMapper();
-
-    private static final TestUtils utils = new TestUtils();
+    ObjectMapper mapper = ObjectMapperFactory.defaultMapper();
 
     /* toJson */
 
@@ -36,32 +36,85 @@ public class HttpMapperTest
     void toJson_successful()
     {
         Yrkande yrkande = Fixtures.createYrkande();
-        String json = assertDoesNotThrow( () -> httpMapper.toJson( yrkande ) );
+        String json = assertDoesNotThrow( () -> JsonValidator.toJson( yrkande ) );
         assertNotEquals( "", json );
         assertNotNull( json );
+    }
+
+    /* from JSON */
+    @Test
+    void dataleveransV2Details_fromJson()
+    {
+        DataleveransV2Details details = Fixtures.createDetails();
+        String json = JsonValidator.toJson( details );
+        assertDoesNotThrow( () -> {
+            DataleveransV2Details fromJson = mapper.readValue( json, DataleveransV2Details.class );
+
+            assertNotNull( fromJson );
+            assertEquals( details.toString(), fromJson.toString() );
+        } );
+    }
+
+    @Test
+    void listaDataleveranserV2Response_fromJson()
+    {
+        ListaDataleveranserV2Response lista = Fixtures.createListResponse();
+        String json = JsonValidator.toJson( lista );
+        assertDoesNotThrow( () -> {
+            ListaDataleveranserV2Response fromJson = mapper.readValue( json, ListaDataleveranserV2Response.class );
+
+            assertNotNull( fromJson );
+            assertEquals( lista.toString(), fromJson.toString() );
+        } );
+    }
+
+    @Test
+    void getDataleveransV2Response_fromJson()
+    {
+        GetDataleveransV2Response response = Fixtures.createGetResponse();
+        String json = JsonValidator.toJson( response );
+        assertDoesNotThrow( () -> {
+            GetDataleveransV2Response fromJson = mapper.readValue( json, GetDataleveransV2Response.class );
+
+            assertNotNull( fromJson );
+            assertEquals( response.toString(), fromJson.toString() );
+        } );
+    }
+
+    @Test
+    void dataleveransV2Metadata_fromJson()
+    {
+        DataleveransV2Metadata meta = Fixtures.createMetadata();
+        String json = JsonValidator.toJson( meta );
+        assertDoesNotThrow( () -> {
+            DataleveransV2Metadata fromJson = mapper.readValue( json, DataleveransV2Metadata.class );
+
+            assertNotNull( fromJson );
+            assertEquals( meta.toString(), fromJson.toString() );
+        } );
     }
 
     /* toDataleveransRespons */
 
     @Test
-    void toDataleveransRespons_successful()
+    void toDataleveransV2Response_successful()
     {
-        DataleveransRespons expected = Fixtures.createDataleveransRespons();
-        String data = utils.toJson( expected );
-        DataleveransRespons actual = httpMapper.toDataleveransRespons( data );
+        GetDataleveransV2Response expected = Fixtures.createGetResponse();
+        String data = JsonValidator.toJson( expected );
+        GetDataleveransV2Response actual = httpMapper.toDataleveransV2Respons( data );
         assertEquals( expected, actual );
         assertTrue( actual.isValid() );
     }
 
     @Test
-    void toDataleveransRespons_throws()
+    void toDataleveransV2Response_throws()
     {
         String data = """
                 "this-will": "throw-an-error"
                 """;
         MimerKlientException thrown = assertThrows(
                 MimerKlientException.class,
-                () -> httpMapper.toDataleveransRespons( data )
+                () -> httpMapper.toDataleveransV2Respons( data )
         );
         assertTrue( thrown.getMessage().contains( ErrorMessages.DATALEVERANS_RESPONSE_PARSE_ERROR ) );
     }
@@ -70,76 +123,13 @@ public class HttpMapperTest
     void toDataleveransRespons_invalid()
     {
         DataleveransRespons expected = DataleveransRespons.builder().build();
-        String data = utils.toJson( expected );
+        String data = JsonValidator.toJson( expected );
         MimerKlientException thrown = assertThrows(
                 MimerKlientException.class,
-                () -> httpMapper.toDataleveransRespons( data )
+                () -> httpMapper.toDataleveransV2Respons( data )
         );
         assertTrue( thrown.getMessage().contains( ErrorMessages.DATALEVERANS_RESPONSE_INVALID_ERROR ) );
         assertFalse( expected.isValid() );
-    }
-
-    /* toBytes */
-
-    @Test
-    void toBytes_successful()
-    {
-        String input = """
-                {
-                "test": "test"
-                }
-                """;
-
-        byte[] result = httpMapper.toBytes(input);
-
-        assertArrayEquals(
-                input.getBytes(StandardCharsets.UTF_8),
-                result
-        );
-    }
-
-    /* toListWithBytes */
-
-    @Test
-    void toListWithBytes_successful()
-    {
-        List<byte[]> expected = List.of(
-                "item1".getBytes( StandardCharsets.UTF_8 ),
-                "item2".getBytes( StandardCharsets.UTF_8 ),
-                "item3".getBytes( StandardCharsets.UTF_8 ),
-                "item4".getBytes( StandardCharsets.UTF_8 )
-        );
-
-        List<String> d = List.of(
-                Base64.getEncoder().encodeToString( "item1".getBytes( StandardCharsets.UTF_8 ) ),
-                Base64.getEncoder().encodeToString( "item2".getBytes( StandardCharsets.UTF_8 ) ),
-                Base64.getEncoder().encodeToString( "item3".getBytes( StandardCharsets.UTF_8 ) ),
-                Base64.getEncoder().encodeToString( "item4".getBytes( StandardCharsets.UTF_8 ) )
-        );
-
-        String data = utils.toJson( d );
-        List<byte[]> actual = httpMapper.toListWithBytes( data );
-
-        assertEquals( expected.size(), actual.size() );
-        for( int i = 0; i < expected.size(); i++ )
-        {
-            assertArrayEquals( expected.get( i ), actual.get( i ) );
-        }
-    }
-
-    @Test
-    void toListWithBytes_throws()
-    {
-        String data = """
-                {
-                "this-a-valid-string-list": false
-                }
-                """;
-        MimerKlientException thrown = assertThrows(
-                MimerKlientException.class,
-                () -> httpMapper.toListWithBytes( data )
-        );
-        assertTrue( thrown.getMessage().contains( ErrorMessages.DATALEVERANS_RESPONSE_PARSE_ERROR ) );
     }
 
     /* mapHttpProblem */
@@ -154,7 +144,7 @@ public class HttpMapperTest
                 .status( "status" )
                 .statusCode( 401L )
                 .build();
-        String body = utils.toJson( problem );
+        String body = JsonValidator.toJson( problem );
         RawHttpResponse rawHttpResponse = new RawHttpResponse( 401, body );
 
         MimerKlientException ex = httpMapper.mapHttpProblem( rawHttpResponse );

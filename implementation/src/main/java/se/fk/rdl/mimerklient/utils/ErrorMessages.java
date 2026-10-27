@@ -23,6 +23,7 @@ public class ErrorMessages
     }
 
     public static final String DELIVERY_PARSE_ERROR = "Gick inte att paketera leveransen: ";
+    public static final String JSON_PARSE_ERROR = "Leveransen är inte i korrekt JSON format: ";
     public static final String DATALEVERANS_RESPONSE_PARSE_ERROR = "Kunde inte parsa respons från Mimer: ";
     public static final String DATALEVERANS_RESPONSE_INVALID_ERROR = "Ogiltligt svar från Mimer";
 }

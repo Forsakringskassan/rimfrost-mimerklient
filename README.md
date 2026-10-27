@@ -1,6 +1,6 @@
 # README - Mimer klient
 
-- Senast uppdaterad: 2026-09-30
+- Senast uppdaterad: 2026-10-27
 
 ---
 
@@ -29,16 +29,21 @@ Biblioteket är inte:
 ## Krav
 
 Klienten behöver:
-- Ta emot och paketera **Yrkande** objekt i ett **Dataleverans**-meddelande.
+- Ta emot och paketera **Yrkande** objekt i ett ett **CreateDataleveransV2Request**-meddelande
 - Skicka det paketerade **Yrkande** objektet till korrekt endpoint i **Mimer**.
-- Ta emot och paketera **Handlaggning** objekt i ett **Dataleverans**-meddelande.
+- Ta emot och paketera **Handlaggning** objekt i ett **CreateDataleveransV2Request**-meddelande
 - Skicka det paketerade **Handlaggning** objektet till korrekt endpoint i **Mimer**.
-- Hämta processtillstånd från **Mimer** genom:
-  - KorrelationsId
-  - UUID (leveransId)
-- Klienten behöver kunna tolka och hantera datat som tas emot:
-  - byte[] representation av datat exakt hur det är lagrat och ser ut i S3.
-  - Lista med byte[] som representarar datat exakt hur det är lagrat och ser ut i S3. 
+- Ta emot och paketera **Underlag** JSON-strängar i ett **CreateDataleveransV2Request**-meddelande
+- Skicka det paketerade **Underlag** objektet till korrekt endpoint i **Mimer**
+- Hämta leveransmetadata från **Mimer** genom att filtrera med:
+  - KorrelationsId (UUID)
+  - Från-och-med datum (ZonedDateTime)
+  - Till-och-med datum (ZonedDateTime)
+  - Prefix (String)
+- Hämta ut leveranser från **Mimer** med:
+  - LeveransId (UUID)
+- Klienten verifierar att inskickade leveransen är korrekt formaterad, därefter skickar vidare för att spara i **Mimer**.
+  När leveransen har sparats svarar **Mimer** med ett **DataleveransV2Details** metadata-objekt.
 
 ### Modeller
 
@@ -60,9 +65,9 @@ X-axeln representerar Klient version, Y-axeln representerar Modell version.
 
 #### Klient >= 1.0.0
 
-| Modeller / Klient | 1.0.0 |
-|-------------------|-------|
-| 0.6.5             | OK    |
+| Modeller / Klient | 1.0.0 | 2.0.0 |
+|-------------------|-------|-------|
+| 0.6.5             | OK    | OK    |
 
 
 #### Klient < 1.0.0
@@ -94,7 +99,7 @@ X-axeln representerar Klient version, Y-axeln representerar Modell version.
 
 GroupId: se.fk.mimer.klient  
 ArtifactId: lib  
-Version: 0.1.0
+Version: 2.0.0
 
 För att använda klientbiblioteket behöver den importeras som en dependency i `build.gradle`.
 
@@ -102,7 +107,7 @@ Exempel för Gradle:
 
 ```java
 dependencies {
-    implementation 'se.fk.mimer.klient:lib:0.1.0'
+    implementation 'se.fk.mimer.klient:lib:2.0.0'
 }
 ```
 
@@ -124,6 +129,9 @@ Att notera:
 Exempel: 
 
 ```java
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import se.fk.mimer.MimerClient;
 import se.fk.mimer.MimerClientConfig;
 import se.fk.mimer.MimerClientFactory;
@@ -150,8 +158,7 @@ public class MimerClientExample
 
     MimerClient client = MimerClientFactory.create( cfg );
 
-    String korrelationsId = UUID.randomUUID().toString();       // Valfritt: skapa ett korrelationsId och binda
-    // sändningen till.
+    String korrelationsId = UUID.randomUUID().toString();       // Valfritt: skapa ett korrelationsId och binda sändningen till.
 
     //Spara yrkande, få tillbaka ett leveransId i konsollen.
     ProducentMetadata metadata = new ProducentMetadata(
@@ -166,10 +173,11 @@ public class MimerClientExample
     //Kan även vara en subtyp av 'Yrkande'. Vi använder 'Fixtures' för att skapa upp dummy-data
     Yrkande yrkande = YrkandeFixtures.createYrkande();
 
-    UUID id = client.sparaYrkande( yrkande, metadata );
-    System.out.println( id );
+    // Svaret är ett LeveransDetaljer-objekt. Innehåller information om leveransen som t.ex. leveransId, korrelationsId och objektnyckel.
+    LeveransDetaljer responseDetaljer = client.sparaYrkande( yrkande, metadata );
+    System.out.println( responseDetaljer );
 
-    // Nu, hämta vårt Yrkande med leveransId.
+    // Nu, hämta vårt Yrkande med leveransId som vi hittar i responset.
     KonsumentMetadata konsumentMetadata = new KonsumentMetadata(
             "DEV",                    //Avsändare
             "1234",                   //Kortnr
@@ -177,16 +185,23 @@ public class MimerClientExample
             "DEV"                     //Konsument
     );
 
-    String rawData = client.hamtaLeveransByUuid( id, konsumentMetadata );
+    GetLeveransRespons response = client.hamtaLeverans( konsumentMetadata, responseDetaljer.leveransId() );
 
-    // rawData kommer som en JSON i strängformat i konsollen.
-    System.out.println( rawData );
+    // objektet kommer som en JSON i strängformat i konsollen.
+    System.out.println( response.data() );
 
-    // Till sist, hämta med korrelationsId
-    List<String> rawDataList = client.hamtaLeveransByKorrelationsId( korrelationsId, konsumentMetadata );
+    // Till sist, lista leveranser. Man kan filtrera med flera olika parameterar som från-och-med datum, till-och-med datum, korrelationsid eller objektnyckel prefix
+    // En notering om prefix, det är hur leveranser lagras i er Bucket i S3. Per standard sparas yrkanden under "yrkanden/<leverans-id>", handlaggningar under "handlaggningar/<leverans-id> etc.
+    // Dessa parametrar skapas i ett objekt med en builder pattern, eller kan lämnas bort helt om man inte önskar använda sig av query parametrar.
 
-    //Listan kommer som en JSON lista av strängar, varje sträng är ett objekt i JSON format.
-    System.out.println( rawDataList );
+    ListaLeveransRespons exempelListRespons = client.listaLeveranser( konsumentMetadata );
+
+    // ALTERNATIVT EXEMPEL med från-och-med datum samt korrelationsId
+
+    ListaLeveransRespons listResponse = client.listaLeveranser( konsumentMetadata, QueryParametrar.create().from( ZonedDateTime.now().minusDays( 5 ) ).korrelationsId( korrelationsId ) );
+
+    // Svaret är ett ListaLeveransRespons-objekt. Objektet i sig innehåller endast en lista av LeveransDetaljer-objekt.
+    System.out.println( listResponse );
   }
 }
 ```
@@ -223,7 +238,7 @@ Biblioteket följer Semantic Versioning (SemVer).
 ## Utveckling & felsökning
 
 Krav:
-- Java 17+
+- Java 21+
 
 Bygg lokalt:
 

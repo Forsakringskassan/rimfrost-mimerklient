@@ -8,17 +8,19 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import se.fk.mimer.exceptions.MimerKlientException;
+import se.fk.mimer.model.dto.QueryParametrar;
 import se.fk.rdl.mimerklient.fixtures.Fixtures;
-import se.fk.rdl.mimerklient.rest.dto.DataleveransRespons;
+import se.fk.rdl.mimerklient.rest.dto.DataleveransV2Details;
+import se.fk.rdl.mimerklient.rest.dto.GetDataleveransV2Response;
+import se.fk.rdl.mimerklient.rest.dto.ListaDataleveranserV2Response;
 import se.fk.rdl.mimerklient.rest.serialization.HttpMapper;
 import se.fk.rdl.mimerklient.rest.transport.HttpTransport;
 import se.fk.rdl.mimerklient.rest.transport.RawHttpResponse;
 
 import java.net.URI;
-import java.util.List;
+import java.time.ZonedDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -47,7 +49,6 @@ class SlussenHttpClientTest
     @BeforeEach
     void setup()
     {
-
         when( httpTransport.send( any() ) )
                 .thenReturn(
                         new RawHttpResponse(
@@ -60,19 +61,18 @@ class SlussenHttpClientTest
                         )
                 );
 
-        when( httpMapper.toDataleveransRespons( any() ) )
+        when( httpMapper.toDataleveransV2Respons( any() ) )
                 .thenReturn(
-                        Fixtures.createDataleveransRespons()
+                        Fixtures.createGetResponse()
                 );
 
-        when( httpMapper.toBytes( any() ) )
+        when( httpMapper.toDataleveransV2Details( any() ) )
                 .thenReturn(
-                        Fixtures.DUMMY_BODY_AS_BYTES
+                        Fixtures.createDetails()
                 );
 
-        when( httpMapper.toListWithBytes( any() ) )
-                .thenReturn(
-                        Fixtures.LIST_WITH_DUMMY_BODY_AS_BYTES
+        when( httpMapper.toDataleveransV2ListResponse( any() ) )
+                .thenReturn( Fixtures.createListResponse()
                 );
 
         when( httpMapper.mapHttpProblem( any() ) )
@@ -81,144 +81,29 @@ class SlussenHttpClientTest
                 );
     }
 
-    /* processYrkandeDataleverans */
+    /* sparaDataleverans */
 
     @Test
-    void processYrkandeDataleverans_successfulResponse()
+    void sparaDataleverans_successfulResponse()
     {
         SlussenHttpClient slussenHttpClient = newClient();
 
-        DataleveransRespons dataleveransRespons = assertDoesNotThrow(
-                () -> slussenHttpClient.processYrkandeDataleverans(
-                        Fixtures.AVSANDARE,
-                        Fixtures.BREADCRUMB_ID,
-                        Fixtures.KORTNR,
-                        Fixtures.createDataleverans()
+        DataleveransV2Details response = assertDoesNotThrow(
+                () -> slussenHttpClient.sparaDataleverans(
+                        Fixtures.createProducentMetadata(),
+                        Fixtures.createRequest()
                 )
-
         );
 
         verify( httpTransport ).send( any() );
-        verify( httpMapper ).toDataleveransRespons( any() );
-        verify( httpMapper, times( 0 ) ).mapHttpProblem( any() );
-
-        assertNotNull( dataleveransRespons );
-    }
-
-    @Test
-    void processYrkandeDataleverans_unSuccessfulResponse()
-    {
-        SlussenHttpClient slussenHttpClient = newClient();
-
-        when( httpTransport.send( any() ) )
-                .thenReturn(
-                        new RawHttpResponse(
-                                500,
-                                "Unsuccessful!"
-                        )
-                );
-
-        MimerKlientException ex = assertThrows(
-                MimerKlientException.class,
-                () -> slussenHttpClient.processYrkandeDataleverans(
-                        Fixtures.AVSANDARE,
-                        Fixtures.BREADCRUMB_ID,
-                        Fixtures.KORTNR,
-                        Fixtures.createDataleverans()
-                )
-
-        );
-
-        verify( httpTransport ).send( any() );
-        verify( httpMapper, times( 0 ) ).toDataleveransRespons( any() );
-        verify( httpMapper, times( 1 ) ).mapHttpProblem( any() );
-
-        assertTrue( ex.getMessage().contains( Fixtures.createHttpProblem().toErrorMessage() ) );
-    }
-
-    /* processHandlaggningDataleverans */
-
-    @Test
-    void processHandlaggningDataleverans_successfulResponse()
-    {
-        SlussenHttpClient slussenHttpClient = newClient();
-
-        DataleveransRespons dataleveransRespons = assertDoesNotThrow(
-                () -> slussenHttpClient.processHandlaggningDataleverans(
-                        Fixtures.AVSANDARE,
-                        Fixtures.BREADCRUMB_ID,
-                        Fixtures.KORTNR,
-                        Fixtures.createDataleverans()
-                )
-
-        );
-
-        verify( httpTransport ).send( any() );
-        verify( httpMapper ).toDataleveransRespons( any() );
-        verify( httpMapper, times( 0 ) ).mapHttpProblem( any() );
-
-        assertNotNull( dataleveransRespons );
-    }
-
-    @Test
-    void processHandlaggningDataleverans_unSuccessfulResponse()
-    {
-        SlussenHttpClient slussenHttpClient = newClient();
-
-        when( httpTransport.send( any() ) )
-                .thenReturn(
-                        new RawHttpResponse(
-                                500,
-                                "Unsuccessful!"
-                        )
-                );
-
-        MimerKlientException ex = assertThrows(
-                MimerKlientException.class,
-                () -> slussenHttpClient.processHandlaggningDataleverans(
-                        Fixtures.AVSANDARE,
-                        Fixtures.BREADCRUMB_ID,
-                        Fixtures.KORTNR,
-                        Fixtures.createDataleverans()
-                )
-
-        );
-
-        verify( httpTransport ).send( any() );
-        verify( httpMapper, times( 0 ) ).toDataleveransRespons( any() );
-        verify( httpMapper, times( 1 ) ).mapHttpProblem( any() );
-
-        assertTrue( ex.getMessage().contains( Fixtures.createHttpProblem().toErrorMessage() ) );
-    }
-
-    /* getDataleveransByKorrelationId */
-
-    @Test
-    void getDataleveransByKorrelationId_successfulResponse()
-    {
-        SlussenHttpClient slussenHttpClient = newClient();
-
-        List<byte[]> response = assertDoesNotThrow(
-                () -> slussenHttpClient.getDataleveransByKorrelationId(
-                        Fixtures.AVSANDARE,
-                        Fixtures.BREADCRUMB_ID,
-                        Fixtures.KORTNR,
-                        Fixtures.KONSUMENT,
-                        Fixtures.KORRELATIONS_ID
-                )
-
-        );
-
-        verify( httpTransport ).send( any() );
-        verify( httpMapper ).toListWithBytes( any() );
+        verify( httpMapper ).toDataleveransV2Details( any() );
         verify( httpMapper, times( 0 ) ).mapHttpProblem( any() );
 
         assertNotNull( response );
-        assertFalse( response.isEmpty() );
     }
 
     @Test
-    void getDataleveransByKorrelationId_unSuccessfulResponse()
+    void sparaDataleverans_unsuccessfulResponse()
     {
         SlussenHttpClient slussenHttpClient = newClient();
 
@@ -232,43 +117,83 @@ class SlussenHttpClientTest
 
         MimerKlientException ex = assertThrows(
                 MimerKlientException.class,
-                () -> slussenHttpClient.getDataleveransByKorrelationId(
-                        Fixtures.AVSANDARE,
-                        Fixtures.BREADCRUMB_ID,
-                        Fixtures.KORTNR,
-                        Fixtures.KONSUMENT,
-                        Fixtures.KORRELATIONS_ID
+                () -> slussenHttpClient.sparaDataleverans(
+                        Fixtures.createProducentMetadata(),
+                        Fixtures.createRequest()
                 )
 
         );
 
         verify( httpTransport ).send( any() );
-        verify( httpMapper, times( 0 ) ).toListWithBytes( any() );
+        verify( httpMapper, times( 0 ) ).toDataleveransV2Details( any() );
         verify( httpMapper, times( 1 ) ).mapHttpProblem( any() );
 
         assertTrue( ex.getMessage().contains( Fixtures.createHttpProblem().toErrorMessage() ) );
     }
 
-    /* getDataDeliveryFromS3 */
+    /* hamtaDataleveranserMedId */
 
     @Test
-    void getDataDeliveryFromS3_successfulResponse()
+    void hamtaDataleveranserMedId_successfulResponse()
     {
         SlussenHttpClient slussenHttpClient = newClient();
 
-        byte[] response = assertDoesNotThrow(
-                () -> slussenHttpClient.getDataDeliveryFromS3(
-                        Fixtures.AVSANDARE,
-                        Fixtures.BREADCRUMB_ID,
-                        Fixtures.KORTNR,
-                        Fixtures.KONSUMENT,
-                        Fixtures.DUMMY_UUID.toString()
+        GetDataleveransV2Response response = assertDoesNotThrow(
+                () -> slussenHttpClient.hamtaDataleveranserMedId(
+                        Fixtures.createKonsumentMetadata(),
+                        "123"
+                )
+        );
+
+        verify( httpTransport ).send( any() );
+        verify( httpMapper, times( 0 ) ).mapHttpProblem( any() );
+
+        assertNotNull( response );
+    }
+
+    @Test
+    void hamtaDataleveranserMedId_unSuccessfulResponse()
+    {
+        SlussenHttpClient slussenHttpClient = newClient();
+
+        when( httpTransport.send( any() ) )
+                .thenReturn(
+                        new RawHttpResponse(
+                                500,
+                                "Unsuccessful!"
+                        )
+                );
+
+        MimerKlientException ex = assertThrows(
+                MimerKlientException.class,
+                () -> slussenHttpClient.hamtaDataleveranserMedId(
+                        Fixtures.createKonsumentMetadata(),
+                        "123"
                 )
 
         );
 
         verify( httpTransport ).send( any() );
-        verify( httpMapper ).toBytes( any() );
+        verify( httpMapper, times( 1 ) ).mapHttpProblem( any() );
+
+        assertTrue( ex.getMessage().contains( Fixtures.createHttpProblem().toErrorMessage() ) );
+    }
+
+    /* listaDataleveranser */
+
+    @Test
+    void listaData_successfulResponse()
+    {
+        SlussenHttpClient slussenHttpClient = newClient();
+
+        ListaDataleveranserV2Response response = assertDoesNotThrow(
+                () -> slussenHttpClient.listaDataleveranser(
+                        Fixtures.createKonsumentMetadata(),
+                        QueryParametrar.create().from( ZonedDateTime.now().minusDays( 5 ) )
+                )
+        );
+
+        verify( httpTransport ).send( any() );
         verify( httpMapper, times( 0 ) ).mapHttpProblem( any() );
 
         assertNotNull( response );
@@ -289,18 +214,13 @@ class SlussenHttpClientTest
 
         MimerKlientException ex = assertThrows(
                 MimerKlientException.class,
-                () -> slussenHttpClient.getDataDeliveryFromS3(
-                        Fixtures.AVSANDARE,
-                        Fixtures.BREADCRUMB_ID,
-                        Fixtures.KORTNR,
-                        Fixtures.KONSUMENT,
-                        Fixtures.KORRELATIONS_ID
+                () -> slussenHttpClient.listaDataleveranser(
+                        Fixtures.createKonsumentMetadata(),
+                        QueryParametrar.create()
                 )
-
         );
 
         verify( httpTransport ).send( any() );
-        verify( httpMapper, times( 0 ) ).toBytes( any() );
         verify( httpMapper, times( 1 ) ).mapHttpProblem( any() );
 
         assertTrue( ex.getMessage().contains( Fixtures.createHttpProblem().toErrorMessage() ) );

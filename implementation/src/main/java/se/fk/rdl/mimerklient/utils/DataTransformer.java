@@ -1,28 +1,22 @@
 package se.fk.rdl.mimerklient.utils;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import se.fk.mimer.datamodel.dto.Dataleverans;
-import se.fk.mimer.datamodel.dto.Metadata;
 import se.fk.mimer.datamodel.sakfragastallningstagande.SakfragaStallningstagande;
-import se.fk.mimer.exceptions.MimerKlientException;
 import se.fk.mimer.model.ProducentMetadata;
-import se.fk.rdl.mimerklient.factory.ObjectMapperFactory;
+import se.fk.mimer.model.dto.GetLeveransRespons;
+import se.fk.mimer.model.dto.LeveransDetaljer;
+import se.fk.mimer.model.dto.ListaLeveransRespons;
+import se.fk.rdl.mimerklient.rest.dto.CreateDataleveransV2Request;
+import se.fk.rdl.mimerklient.rest.dto.DataleveransV2Details;
+import se.fk.rdl.mimerklient.rest.dto.DataleveransV2Metadata;
+import se.fk.rdl.mimerklient.rest.dto.GetDataleveransV2Response;
+import se.fk.rdl.mimerklient.rest.dto.ListaDataleveranserV2Response;
 
-import java.nio.charset.StandardCharsets;
-import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
-
-import static se.fk.rdl.mimerklient.utils.ErrorMessages.DELIVERY_PARSE_ERROR;
 
 public class DataTransformer
 {
-
-    private final static ObjectMapper mapper = ObjectMapperFactory.defaultMapper();
-
     public final String mimerklientVersion;
     public final String datamodelsVersion;
 
@@ -32,86 +26,53 @@ public class DataTransformer
         this.datamodelsVersion = SakfragaStallningstagande.class.getPackage().getImplementationVersion();
     }
 
-    public Dataleverans toDataLeverans( Object rawData, ProducentMetadata metadata )
+    public CreateDataleveransV2Request toDataleveransV2Request( String data, ProducentMetadata metadata, String s3prefix )
     {
-        Metadata meta = Metadata.builder()
-                .breadcrumbId( metadata.getBreadcrumbId().toString() )
-                .createdAt( Instant.now() )
-                .eventId( UUID.randomUUID().toString() )
-                .korrelationsId( metadata.getKorrelationsId() == null ? "" : metadata.getKorrelationsId() )
-                .producentId( metadata.getProducent() )
-                .publicerareId( metadata.getPublicerare() )
-                .mimerklientVersion( mimerklientVersion )
-                .mimerDatamodelsVersion( datamodelsVersion )
-                .build();
+        DataleveransV2Metadata meta = new DataleveransV2Metadata();
+        meta.setProducent( metadata.getProducent() );
+        meta.setPublicerare( metadata.getPublicerare() );
+        meta.setSkapad( OffsetDateTime.now() );
+        meta.setBreadcrumbId( metadata.getBreadcrumbId().toString() );
+        meta.setKorrelationsId( metadata.getKorrelationsId() );
+        meta.setMimerklientVersion( mimerklientVersion );
+        meta.setMimerDatamodelsVersion( datamodelsVersion );
 
-        String payload;
-        try
-        {
-            payload = mapper.writeValueAsString( rawData );
-        }
-        catch( JsonProcessingException e )
-        {
-            throw new MimerKlientException( DELIVERY_PARSE_ERROR, e );
-        }
-
-        return Dataleverans.builder()
-                .transportVersion( mimerklientVersion )
-                .metadata( meta )
-                .payload( payload )
-                .contentType( "application/json" )
-                .payloadEncoding( null )
-                .build();
+        CreateDataleveransV2Request request = new CreateDataleveransV2Request();
+        request.setMetadata( meta );
+        request.setData( data );
+        request.setS3Prefix( s3prefix );
+        return request;
     }
 
-    public List<String> convertToListWithRawDataJson( List<byte[]> elements )
+    public LeveransDetaljer toLeveransDetaljer( DataleveransV2Details data )
     {
-        List<String> stringList = new ArrayList<>();
-        try
-        {
-            for( byte[] element : elements )
-            {
-                String rawDataJson = extractRawDataJson( element );
-                stringList.add( rawDataJson );
-            }
-        }
-        catch( Exception e )
-        {
-            throw new MimerKlientException( "An error occurred when parsing a list to JSON.", e );
-        }
-        return stringList;
+        return new LeveransDetaljer(
+                data.getLeveransId(),
+                data.getMottagen(),
+                data.getStorlek(),
+                data.getKorrelationsId(),
+                data.getObjektnyckel(),
+                data.getUrl()
+        );
     }
 
-    public String extractRawDataJson( byte[] bytes )
+    public GetLeveransRespons toLeveransRespons( GetDataleveransV2Response data )
     {
-        try
-        {
-            JsonNode root = mapper.readTree( new String( bytes, StandardCharsets.UTF_8 ) );
-
-            JsonNode rawdataNode = root.path( "rawData" );
-            JsonNode radataNode = root.path( "radata" );
-
-            if( isValidNode( rawdataNode ) )
-            {
-                return rawdataNode.toString();
-            }
-            else if( isValidNode( radataNode ) )
-            {
-                return radataNode.toString();
-            }
-            else
-            {
-                return root.toString();
-            }
-        }
-        catch( Exception e )
-        {
-            throw new MimerKlientException( "An error occurred parsing the response to JSON.", e );
-        }
+        return new GetLeveransRespons(
+                data.getLeveransId(),
+                data.getMottagen(),
+                data.getStorlek(),
+                data.getKorrelationsId(),
+                data.getData()
+        );
     }
 
-    private boolean isValidNode( JsonNode node )
+    public ListaLeveransRespons toListaLeveransRespons( ListaDataleveranserV2Response data )
     {
-        return node != null && !node.isEmpty() && !node.isMissingNode();
+        List<LeveransDetaljer> list = new ArrayList<>();
+
+        data.getLeveranser().forEach( d -> list.add( toLeveransDetaljer( d ) ) );
+
+        return new ListaLeveransRespons( list );
     }
 }

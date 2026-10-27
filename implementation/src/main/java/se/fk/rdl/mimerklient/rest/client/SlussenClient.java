@@ -1,9 +1,12 @@
 package se.fk.rdl.mimerklient.rest.client;
 
-import se.fk.mimer.datamodel.dto.Dataleverans;
-import se.fk.rdl.mimerklient.rest.dto.DataleveransRespons;
-
-import java.util.List;
+import se.fk.mimer.model.KonsumentMetadata;
+import se.fk.mimer.model.ProducentMetadata;
+import se.fk.mimer.model.dto.QueryParametrar;
+import se.fk.rdl.mimerklient.rest.dto.CreateDataleveransV2Request;
+import se.fk.rdl.mimerklient.rest.dto.DataleveransV2Details;
+import se.fk.rdl.mimerklient.rest.dto.GetDataleveransV2Response;
+import se.fk.rdl.mimerklient.rest.dto.ListaDataleveranserV2Response;
 
 /**
  * Klient interface för kommunikation med Slussens API.
@@ -24,39 +27,28 @@ import java.util.List;
  * */
 public interface SlussenClient
 {
+    /**
+     * Hämtar leveranser givet ett leverans id.
+     * Svaret innehåller en del information kring det som hämtats ut med själva datat i 'data'-fältet.
+     * Innehållet av 'data' är en JSON.
+     *
+     * @return {@code GetDataleveransV2Response}
+     * */
+    GetDataleveransV2Response hamtaDataleveranserMedId( KonsumentMetadata metadata, String id );
 
     /**
-     * Skickar ett Yrkande till Slussen för processering
+     *  Hämtar leveranser filtrerade på en mängd valfria parametrar.
+     *  Svaret är en lista av objekt som innehåller en del information kring det som hämtats ut med själva datat i 'data'-fältet.
+     *  Innehållet av 'data' är en JSON.
      *
-     * @return DataleveransRespons
+     *  @return {@code ListaDataleveranserV2Response}
      * */
-    DataleveransRespons processYrkandeDataleverans( String avsandare, String breadcrumbId, String kortNummer,
-                                                    Dataleverans dataLeverans
-    );
+    ListaDataleveranserV2Response listaDataleveranser( KonsumentMetadata metadata, QueryParametrar queryParameters );
 
     /**
-     * Skickar en Handlaggning till Slussen för processering
+     * Skickar ett leverans till Slussen för processering
      *
-     * @return DataleveransRespons
+     * @return {@code DataleveransV2Details}
      * */
-    DataleveransRespons processHandlaggningDataleverans( String avsandare, String breadcrumbId, String kortNummer,
-                                            Dataleverans dataLeverans
-    );
-
-    /**
-     *  Hämtar leveranser givet ett korrelations id
-     *
-     *  @return List av byte[] där byte[] är exakta datat som är lagrat i S3. Representerar payload objektet som innehåller "data" och "rawData"
-     * */
-    List<byte[]> getDataleveransByKorrelationId( String avsandare, String kortNummer, String breadcrumbId,
-                                                 String konsument,
-                                                 String korrelationsId );
-
-    /**
-     * Hämtar leveranser givet ett leverans id
-     *
-     * @return byte[] där byte[] är exakta datat som är lagrat i S3. Representerar payload objektet som innehåller "data" och "rawData"
-     * */
-    byte[] getDataDeliveryFromS3( String avsandare, String kortNummer, String breadcrumbId,
-                                  String konsument, String uuid );
+    DataleveransV2Details sparaDataleverans( ProducentMetadata metadata, CreateDataleveransV2Request request );
 }

@@ -22,5 +22,4 @@ public class MimerClientFactory
         }
         return it.next().create( config );
     }
-
 }
