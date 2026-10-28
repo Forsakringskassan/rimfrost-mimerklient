@@ -2,12 +2,20 @@
 
 Alla ändringar noteras här under:
 
+## 2.1.0
+
+- Datum: 2026-10-28
+- Branch: `feature/model-update-include-FTT-referencedata`
+
+**Ändringar**
+- Uppdaterat models-v1 dependency till 1.0.7.
+
 ## 2.0.0
 
 - Datum: 2026-10-27
 - Branch: `feature/DST-595-uppdatera-mimerklienten`
 
-**Änringar**
+**Ändringar**
 - Ersatt gamla interna flödet med V2. Största ändringen är att vi helt enkelt tar emot och sparar leveransen så länge det är en JSON.
 
 **Nytt**
@@ -19,7 +27,7 @@ Alla ändringar noteras här under:
 - Datum: 2026-09-30
 - Branch: `feature/DST-493-ta-bort-codec-fran-mimer-klienten`
 
-**Änringar**
+**Ändringar**
 - Tagit bort **Codec** från klienten
 
 ## 0.8.0
@@ -27,7 +35,7 @@ Alla ändringar noteras här under:
 - Datum: 2026-09-28
 - Branch: `feature/DST-588-klient`
 
-**Änringar**
+**Ändringar**
 - Model/Codec till 0.6.5
 
 ## 0.7.2
