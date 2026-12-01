@@ -1,0 +1,27 @@
+pluginManagement {
+    repositories {
+        maven { url = uri(downloadURL) }
+    }
+    plugins {
+        id 'version-catalog'
+    }
+}
+
+dependencyResolutionManagement {
+    // Med denna behöver man inte definiera repositories i varje build.gradle
+    repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
+    repositories {
+        mavenLocal()
+        maven { url = uri(downloadURL) }
+    }
+    versionCatalogs {
+        create( "libs" ) {
+            library( "lombok", "org.projectlombok:lombok:1.18.38" )
+            library( "mimer.datamodels", "se.fk.mimer.models:models-v1:1.0.7" )
+            library( "mimer.fixtures", "se.fk.mimer.test-fixtures:test-fixtures-v1:1.0.7" )
+        }
+    }
+}
+
+rootProject.name = 'mimer-klient'
+include 'implementation', 'api', 'client'

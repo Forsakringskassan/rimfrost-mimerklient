@@ -1,0 +1,56 @@
+{
+  "@context": {
+    "@vocab": "http://data.sfa.se/",
+    "type": "@type",
+    "id": "@id",
+    "Utforare": {
+      "id": "http://data.sfa.se/Utforare"
+    },
+    "Kundbehov": {
+      "id": "http://data.sfa.se/Kundbehov"
+    }
+  },
+  "data": [
+    {
+      "type": "Utforare",
+      "id": "51a8c6d8-d02b-44a8-839e-0ce9299b8d9e",
+      "faststallsForKundbehov": "019690f5-f639-74f3-9aea-3b56ad07b314",
+      "version": "1",
+      "avserPerson": "PERSON123",
+      "period": {
+        "from": "2025-04-22T14:26:00.6332758+02:00",
+        "tom": "2025-05-04T14:26:00.6332758+02:00"
+      },
+      "typ": "TYP2",
+      "utforarkonto": {
+        "kontotyp": "PG",
+        "kontonummer": "111111"
+      },
+      "betaltjanstkonto": {
+        "kontotyp": "BG",
+        "kontonummer": "222222"
+      }
+    },
+    {
+      "type": "Kundbehov",
+      "id": "019690f5-f639-74f3-9aea-3b56ad07b314",
+      "kundbehovsstatus": "TEST",
+      "avsikt": "TEST",
+      "andringsorsak": "Ändrad",
+      "kundbehovsdatum": "2025-05-02T14:26:00.6332758+02:00",
+      "period": {
+        "from": "2025-04-22T14:26:00.6332758+02:00",
+        "tom": "2025-05-04T14:26:00.6332758+02:00"
+      },
+      "avserErbjudande": "ERB1",
+      "roller": [
+        {
+          "kundid": "1234567890",
+          "roll": "ROLL_A",
+          "yrkande": true
+        }
+      ],
+      "version": "1"
+    }
+  ]
+}

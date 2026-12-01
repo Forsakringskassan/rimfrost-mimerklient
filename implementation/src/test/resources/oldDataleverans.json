@@ -1,0 +1,118 @@
+{
+  "data": {
+    "id": "39685cb2-47cb-4303-8f8c-cf21bc7f324c",
+    "revision": 1,
+    "yrkandeStatus": "YRKAT",
+    "avsikt": "NY",
+    "andringsorsak": null,
+    "yrkandeDatum": 1774878230.524876300,
+    "period": {
+      "from": 1774449830.524876300,
+      "tom": 1774878230.524876300
+    },
+    "beslut": {
+      "id": null,
+      "revision": 0,
+      "avserKundbehov": null,
+      "beslutsdatum": null,
+      "beslutstyp": null,
+      "beslutsutfall": null,
+      "beslutsfattareId": null,
+      "beslutEnligtLagrum": null,
+      "beslutandeOrganisation": null,
+      "avslagsAnledning": null
+    },
+    "delgivning": {
+      "id": null,
+      "revision": 0,
+      "delgivningsdatum": null,
+      "delgivningstyp": null,
+      "beslutId": null
+    },
+    "avserErbjudande": {
+      "id": null,
+      "revision": 0,
+      "erbjudandeNamn": null,
+      "produktnamn": null,
+      "erbjudandetyp": null
+    },
+    "produkt": {
+      "id": null,
+      "revision": 0,
+      "produktnamn": null,
+      "roller": null,
+      "erbjudanden": {}
+    },
+    "personer": [
+      {
+        "id": null,
+        "revision": 0,
+        "kundid": null,
+        "rollIKundbehov": null,
+        "personnummer": null,
+        "rollIProdukt": null,
+        "enskildNaringsidkare": null
+      }
+    ],
+    "produceradeResultat": [],
+    "roller": null
+  },
+  "radata": {
+    "id": "39685cb2-47cb-4303-8f8c-cf21bc7f324c",
+    "revision": 1,
+    "yrkandeStatus": "YRKAT",
+    "avsikt": "NY",
+    "andringsorsak": null,
+    "yrkandeDatum": 1774878230.524876300,
+    "period": {
+      "from": 1774449830.524876300,
+      "tom": 1774878230.524876300
+    },
+    "beslut": {
+      "id": null,
+      "revision": 0,
+      "avserKundbehov": null,
+      "beslutsdatum": null,
+      "beslutstyp": null,
+      "beslutsutfall": null,
+      "beslutsfattareId": null,
+      "beslutEnligtLagrum": null,
+      "beslutandeOrganisation": null,
+      "avslagsAnledning": null
+    },
+    "delgivning": {
+      "id": null,
+      "revision": 0,
+      "delgivningsdatum": null,
+      "delgivningstyp": null,
+      "beslutId": null
+    },
+    "avserErbjudande": {
+      "id": null,
+      "revision": 0,
+      "erbjudandeNamn": null,
+      "produktnamn": null,
+      "erbjudandetyp": null
+    },
+    "produkt": {
+      "id": null,
+      "revision": 0,
+      "produktnamn": null,
+      "roller": null,
+      "erbjudanden": {}
+    },
+    "personer": [
+      {
+        "id": null,
+        "revision": 0,
+        "kundid": null,
+        "rollIKundbehov": null,
+        "personnummer": null,
+        "rollIProdukt": null,
+        "enskildNaringsidkare": null
+      }
+    ],
+    "produceradeResultat": [],
+    "roller": null
+  }
+}

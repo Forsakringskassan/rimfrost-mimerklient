@@ -1,0 +1,76 @@
+plugins {
+    id 'jacoco'
+    id "org.openapi.generator" version "7.26.0"
+}
+
+dependencies {
+    //Project
+    implementation project( ':api' )
+
+    // Jackson
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.19.2'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.19.2'
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jdk8:2.19.2'
+
+    // Lombok
+    compileOnly libs.lombok
+    annotationProcessor libs.lombok
+    testCompileOnly libs.lombok
+    testAnnotationProcessor libs.lombok
+
+    // Tests
+    testImplementation libs.mimer.fixtures
+    testImplementation( platform( "org.junit:junit-bom:5.14.3" ) )
+    testImplementation( "org.junit.jupiter:junit-jupiter" )
+    testRuntimeOnly( "org.junit.platform:junit-platform-launcher" )
+    testImplementation("org.mockito:mockito-core:5.23.0")
+    testImplementation("org.mockito:mockito-junit-jupiter:5.23.0")
+}
+
+publishing {
+    publications {
+        implementation(MavenPublication) {
+            groupId = group+".klient"
+            artifactId = 'implementation'
+            version = version
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            url = version ==~ /\d+.\d+.\d+/ ? uploadURLReleases : uploadURLSnapshots
+            credentials {
+                username = uploadUser
+                password = uploadPassword
+            }
+        }
+    }
+}
+
+jacocoTestReport {
+    dependsOn test
+    reports {
+        html.required.set(true)
+        xml.required.set(true)
+    }
+}
+
+test {
+    useJUnitPlatform()
+
+    finalizedBy jacocoTestReport
+
+    jacoco {
+        destinationFile = layout.buildDirectory.file("jacoco.exec").get().asFile
+    }
+
+    testLogging {
+        events = ["passed", "skipped", "failed"]
+    }
+}
+
+processResources {
+    filesMatching("application.properties") {
+        expand(version: project.version)
+    }
+}

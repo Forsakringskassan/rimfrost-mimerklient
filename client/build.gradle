@@ -1,0 +1,62 @@
+plugins {
+    id 'jacoco'
+}
+
+dependencies {
+    api project( ':api' )
+    runtimeOnly project( ':implementation' )
+
+    // Tests
+    testImplementation( platform( "org.junit:junit-bom:5.10.0" ) )
+    testImplementation( "org.junit.jupiter:junit-jupiter" )
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+publishing {
+    publications {
+        lib(MavenPublication) {
+            groupId = group+".klient"
+            artifactId = 'lib'
+            version = version
+
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            url = version ==~ /\d+.\d+.\d+/ ? uploadURLReleases : uploadURLSnapshots
+            credentials {
+                username = uploadUser
+                password = uploadPassword
+            }
+        }
+    }
+}
+
+jacocoTestReport {
+    dependsOn test
+    reports {
+        html.required.set( false )
+        xml.required.set( true )
+    }
+}
+
+test {
+    finalizedBy jacocoTestReport
+    jacocoTestReport {
+        enabled = true
+    }
+    useJUnitPlatform()
+    testLogging {
+        events = ["passed", "skipped", "failed"]
+    }
+}
+
+javadoc {
+    source = sourceSets.main.allJava
+    source += project(':api').sourceSets.main.allJava
+    source += project(':implementation').sourceSets.main.allJava
+    classpath = configurations.compileClasspath
+    classpath += project(':api').sourceSets.main.compileClasspath
+    classpath += project(':implementation').sourceSets.main.compileClasspath
+}

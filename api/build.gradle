@@ -1,0 +1,54 @@
+plugins {
+    id 'jacoco'
+}
+
+dependencies {
+    compileOnly libs.lombok
+    annotationProcessor(libs.lombok)
+
+    // rdl-utils
+    api libs.mimer.datamodels
+
+    testImplementation platform( 'org.junit:junit-bom:5.10.0' )
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+jacocoTestReport {
+    dependsOn test
+    reports {
+        html.required.set( false )
+        xml.required.set( true )
+    }
+}
+
+test {
+    finalizedBy jacocoTestReport
+    jacocoTestReport {
+        enabled true
+    }
+    useJUnitPlatform()
+    testLogging {
+        events "passed", "skipped", "failed"
+    }
+}
+
+publishing {
+    publications {
+        api(MavenPublication) {
+            groupId = group+".klient"
+            artifactId = 'api'
+            version = version
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            url = version ==~ /\d+.\d+.\d+/ ? uploadURLReleases : uploadURLSnapshots
+            credentials {
+                username = uploadUser
+                password = uploadPassword
+            }
+        }
+    }
+}
