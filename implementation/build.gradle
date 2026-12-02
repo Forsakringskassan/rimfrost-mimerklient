@@ -36,15 +36,6 @@ publishing {
             from components.java
         }
     }
-    repositories {
-        maven {
-            url = version ==~ /\d+.\d+.\d+/ ? uploadURLReleases : uploadURLSnapshots
-            credentials {
-                username = uploadUser
-                password = uploadPassword
-            }
-        }
-    }
 }
 
 jacocoTestReport {

@@ -11,8 +11,16 @@ dependencyResolutionManagement {
     // Med denna behöver man inte definiera repositories i varje build.gradle
     repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
     repositories {
+        gradlePluginPortal()
+        mavenCentral()
         mavenLocal()
-        maven { url = uri(downloadURL) }
+        maven {
+            url = uri("https://maven.pkg.github.com/Forsakringskassan/repository")
+            credentials {
+                username = project.findProperty("GITHUB_ACTOR") ?: System.getenv("PACKAGES_RW_ACTOR")
+                password = project.findProperty("GITHUB_TOKEN") ?: System.getenv("PACKAGES_RW_TOKEN")
+            }
+        }
     }
     versionCatalogs {
         create( "libs" ) {
