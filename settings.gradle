@@ -1,7 +1,4 @@
 pluginManagement {
-    repositories {
-        maven { url = uri(downloadURL) }
-    }
     plugins {
         id 'version-catalog'
     }
@@ -11,8 +8,6 @@ dependencyResolutionManagement {
     // Med denna behöver man inte definiera repositories i varje build.gradle
     repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
     repositories {
-        gradlePluginPortal()
-        mavenCentral()
         mavenLocal()
         maven {
             url = uri("https://maven.pkg.github.com/Forsakringskassan/repository")
